@@ -12,6 +12,7 @@ import { createLogger } from "../utils/logger.js";
 import { P2PQuakeClient } from "../sources/p2pquake-client.js";
 import { JmaClient } from "../sources/jma-client.js";
 import { P2PQuakeHistoryClient } from "../sources/p2pquake-history-client.js";
+import { WolfxClient } from "../sources/wolfx-client.js";
 import { YahooImageClient } from "../sources/yahoo-image-client.js";
 import { QuakeMergeService } from "../services/quake-merge-service.js";
 import { QuakeNotificationService } from "../services/quake-notification-service.js";
@@ -55,6 +56,7 @@ export async function createAppContainer(): Promise<AppContainer> {
   const notifications = new QuakeNotificationRepository(database);
   const timings = new DeliveryTimingRepository(database);
   const p2pquakeClient = new P2PQuakeClient(config, logger.child({ source: "p2pquake" }));
+  const wolfxClient = new WolfxClient(config, logger.child({ source: "wolfx" }));
   const historyClient = new P2PQuakeHistoryClient(config);
   const jmaClient = new JmaClient(config);
   const yahooClient = new YahooImageClient(config, logger.child({ source: "yahoo" }));
@@ -71,6 +73,7 @@ export async function createAppContainer(): Promise<AppContainer> {
   const ingestService = new QuakeIngestService(
     config,
     p2pquakeClient,
+    wolfxClient,
     historyClient,
     jmaClient,
     yahooClient,
@@ -99,6 +102,7 @@ export async function createAppContainer(): Promise<AppContainer> {
     backup: new DatabaseBackup(database, config.DATABASE_URL, logger.child({ service: "backup" })),
     health: new HealthServer(
       { discord: () => client.isReady(), p2pquake: () => p2pquakeClient.isConnected },
+      config.WOLFX_WS_URL ? { wolfx: () => wolfxClient.isConnected } : {},
       logger.child({ service: "health" })
     ),
     configService,

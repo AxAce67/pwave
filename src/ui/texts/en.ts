@@ -40,7 +40,8 @@ export const en: Texts = {
   sourceNames: {
     jma: "Japan Meteorological Agency",
     p2pquake: "P2PQuake",
-    yahoo: "Yahoo! JAPAN Weather & Disaster"
+    yahoo: "Yahoo! JAPAN Weather & Disaster",
+    wolfx: "Wolfx Project"
   },
 
   scales: {
@@ -131,6 +132,8 @@ export const en: Texts = {
     eruptionMark: "×  Eruption",
     tsunamiInJapan: "Tsunami in Japan",
     warningActions: ["Protect your head", "Get under a table"],
+    forecast: "Forecast",
+    forecastNotes: ["This estimate may change.", "Waiting for JMA."],
     estimatedTime: "Estimated time (JST)",
     serial: (serial) => `Report #${serial}`,
     height: "Highest expected wave",
@@ -182,6 +185,26 @@ export const en: Texts = {
     description: "JMA has cancelled the earlier Earthquake Early Warning.",
     preview: "[Cancelled] The Earthquake Early Warning was cancelled",
     alert: "The Earthquake Early Warning was cancelled."
+  },
+
+  forecast: {
+    author: "Earthquake Early Warning (forecast)",
+    title: "An earthquake is estimated to have occurred",
+    description:
+      "This is an estimate that may change or be cancelled, and it can arrive after the shaking. This message will be updated when JMA publishes information.",
+    preview: (place) => `[Early Warning: forecast] ${place ? `Earthquake: ${place}` : "Earthquake, location being estimated"}`
+  },
+  forecastCancelled: {
+    author: "Earthquake Early Warning (cancelled)",
+    title: "The Earthquake Early Warning was cancelled",
+    description: "JMA has cancelled the earlier forecast.",
+    preview: "[Cancelled] The Earthquake Early Warning forecast was cancelled"
+  },
+  forecastEnded: {
+    author: "Earthquake Early Warning (forecast ended)",
+    title: "No intensity report was found",
+    description: "The shaking may have been too weak to reach intensity 1. Check JMA for details.",
+    preview: "[No report] No intensity report was found after the earlier forecast"
   },
 
   tsunami: {
@@ -259,7 +282,8 @@ export const en: Texts = {
     shaking: "Shaking",
     tsunami: "Tsunami",
     overseas: "Overseas quakes",
-    overseasNote: "Only with all earthquakes in all of Japan",
+    forecast: "Early Warning forecasts",
+    allOnlyNote: "Only with all earthquakes in all of Japan",
     regions: "Regions",
     allRegions: "All of Japan",
     regionNote: "The minimum intensity applies to these regions.",
@@ -341,6 +365,7 @@ export const en: Texts = {
         lines: [
           "**Shaking** Unconfirmed information from user reports. False alarms happen",
           "**Earthquake Early Warning** When strong tremors are expected",
+          "**Early Warning forecast** Estimates for weaker earthquakes, which may change or be cancelled",
           "**Earthquake report** JMA announcements: intensity, origin and tsunami risk",
           "**Tsunami** Warnings and advisories, from issue until lifted"
         ]
@@ -348,7 +373,8 @@ export const en: Texts = {
       {
         name: "Please note",
         lines: [
-          "This is an unofficial bot. Information may be delayed, wrong or missing. Always check official sources such as JMA before deciding what to do."
+          "This is an unofficial bot. Information may be delayed, wrong or missing. Always check official sources such as JMA before deciding what to do.",
+          "Data: JMA, P2PQuake, Wolfx Project"
         ]
       }
     ]

@@ -50,14 +50,14 @@ describe("database backups", () => {
 describe("health server", () => {
   it("reports a lost connection without calling the process dead", async () => {
     let isConnected = true;
-    const server = new HealthServer({ discord: () => true, p2pquake: () => isConnected }, logger);
+    const server = new HealthServer({ discord: () => true, p2pquake: () => isConnected }, { wolfx: () => false }, logger);
     const url = `http://127.0.0.1:${await server.start(0)}`;
     expect((await fetch(`${url}/ready`)).status).toBe(200);
 
     isConnected = false;
     const response = await fetch(`${url}/ready`);
     expect(response.status).toBe(503);
-    expect(await response.json()).toEqual({ ok: false, discord: true, p2pquake: false });
+    expect(await response.json()).toEqual({ ok: false, discord: true, p2pquake: false, wolfx: false });
     expect((await fetch(`${url}/live`)).status).toBe(200);
     expect((await fetch(`${url}/other`)).status).toBe(404);
     server.stop();

@@ -13,7 +13,8 @@ import type { QuakeNotificationService } from "../src/services/quake-notificatio
 import type { P2PQuakeMessage, RawTsunamiEvent } from "../src/types/p2pquake.js";
 import type { QuakeEvent, QuakeImageResult } from "../src/types/quake.js";
 import type { TsunamiEvent } from "../src/types/tsunami.js";
-import { KANAGAWA, report, testConfig, tsunami, userquake, warning } from "./fixtures.js";
+import type { WolfxClient, WolfxHandlers } from "../src/sources/wolfx-client.js";
+import { KANAGAWA, report, testConfig, tsunami, userquake, warning, wolfx } from "./fixtures.js";
 
 const NO_IMAGE: QuakeImageResult = { imageUrl: null, detailUrl: null };
 const IMAGE: QuakeImageResult = { imageUrl: "https://img.test/a_point.png", detailUrl: "https://img.test/a" };
@@ -34,6 +35,8 @@ describe("QuakeIngestService", () => {
     const events = new QuakeEventRepository(database);
     let handlers!: P2PQuakeHandlers;
     const p2p = { start: (value: P2PQuakeHandlers) => void (handlers = value), stop: async () => undefined };
+    let wolfxHandlers!: WolfxHandlers;
+    const wolfxClient = { start: (value: WolfxHandlers) => void (wolfxHandlers = value), stop: () => undefined };
     const jma = {
       fetchReports: vi.fn(async (): Promise<JmaReport[] | null> => [])
     };
@@ -50,6 +53,7 @@ describe("QuakeIngestService", () => {
     service = new QuakeIngestService(
       testConfig({ JMA_POLL_INTERVAL_MS: jmaInterval, YAHOO_IMAGE_RETRY_DELAYS_MS: imageDelays }),
       p2p as unknown as P2PQuakeClient,
+      wolfxClient as unknown as WolfxClient,
       history as unknown as P2PQuakeHistoryClient,
       jma as unknown as JmaClient,
       yahoo as unknown as YahooImageClient,
@@ -61,7 +65,7 @@ describe("QuakeIngestService", () => {
       logger
     );
     service.start();
-    return { emit: handlers.onMessage, connect: handlers.onConnected, events, history, jma, yahoo, notifier };
+    return { forecast: wolfxHandlers.onEew, emit: handlers.onMessage, connect: handlers.onConnected, events, history, jma, yahoo, notifier };
   }
 
   it("stores one event when reports arrive at the same time", async () => {
@@ -198,6 +202,70 @@ describe("QuakeIngestService", () => {
     expect(await events.listLatest(5)).toHaveLength(1);
   });
 
+  it("grows one event from forecast to warning to the final report", async () => {
+    const { emit, forecast, events, notifier } = await setup("60000", "60000");
+    await forecast(wolfx(1));
+    await forecast(wolfx(2, { Latitude: 35.5 }));
+    await forecast(wolfx(2, { Hypocenter: "東京湾" }));
+    await forecast(wolfx(3, { Hypocenter: "東京湾" }));
+    // P2PQuake counts its serials separately.
+    await emit(warning(1));
+    await forecast(wolfx(4));
+    await emit(report("DetailScale", KANAGAWA));
+    await forecast(wolfx(5, { Hypocenter: "相模湾" }));
+
+    const sent = notifier.notify.mock.calls.map(([event]) => event);
+    expect(sent.map(({ status }) => status)).toEqual(["forecast", "forecast", "warning", "final"]);
+    expect(sent.map(({ eew }) => eew?.hypocenterName).slice(0, 2)).toEqual(["神奈川県東部", "東京湾"]);
+    expect(await events.listLatest(5)).toHaveLength(1);
+  });
+
+  it("takes a warning from either source, without repeating it", async () => {
+    const { emit, forecast, notifier } = await setup("60000", "60000");
+    const area = (Chiiki: string, Type = "警報") => ({ Chiiki, Type });
+    await forecast(wolfx(4, { isWarn: true, WarnArea: [area("神奈川県東部"), area("静岡県伊豆", "予報")] }));
+    await forecast(wolfx(5, { isWarn: true, WarnArea: [area("神奈川県東部")] }));
+    await emit(warning(1));
+    expect(notifier.notify).toHaveBeenCalledTimes(1);
+    expect(notifier.notify.mock.calls[0]?.[0]).toMatchObject({
+      status: "warning",
+      eew: { areas: [{ pref: "神奈川", name: "神奈川県東部" }] }
+    });
+    await emit(warning(2, { areas: [{ pref: "東京", name: "東京都２３区" }] }));
+    expect(notifier.notify).toHaveBeenCalledTimes(2);
+  });
+
+  it("ends a forecast that is cancelled or never followed by a report", async () => {
+    const { forecast, events, notifier } = await setup("60000", "60000");
+    await forecast(wolfx(1));
+    await forecast(wolfx(2, { isCancel: true, Latitude: null, Longitude: null }));
+    expect(notifier.notify.mock.calls.at(-1)?.[0].status).toBe("cancelled");
+    await forecast(wolfx(1, { EventID: "20261225080036" }));
+    expect(await events.listLatest(5)).toHaveLength(0);
+
+    await service.stop();
+    vi.setSystemTime(Date.parse("2026-12-25T08:11:00+09:00"));
+    service.start();
+    await vi.waitFor(() => expect(notifier.notify.mock.calls.at(-1)?.[0].status).toBe("withdrawn"));
+  });
+
+  it("ignores drills and old forecasts, and does not trust a single station for the place", async () => {
+    const { forecast, notifier } = await setup("60000", "60000");
+    await forecast(wolfx(1, { isTraining: true }));
+    await forecast(wolfx(1, { Issue: { Status: "訓練" } }));
+    await forecast(wolfx(1, { AnnouncedTime: "2026/12/25 07:50:00" }));
+    expect(notifier.notify).not.toHaveBeenCalled();
+    await forecast(wolfx(1, { CodeType: "最大予測震度のみの緊急地震速報" }));
+    expect(notifier.notify.mock.calls[0]?.[0].eew).toMatchObject({ hypocenterName: null, latitude: null });
+  });
+
+  it("adds shaking to a forecast, for servers that only follow shaking", async () => {
+    const { emit, forecast, notifier } = await setup("60000", "60000");
+    await forecast(wolfx(1));
+    await emit(userquake());
+    expect(notifier.notify.mock.calls.at(-1)?.[0]).toMatchObject({ status: "forecast", feltAreas: ["神奈川"] });
+  });
+
   it("ignores shaking that a known quake already explains", async () => {
     const { emit, notifier } = await setup("60000", "60000");
     await emit(warning(1));
@@ -257,7 +325,7 @@ describe("QuakeIngestService", () => {
     vi.setSystemTime(Date.parse("2026-12-25T08:10:00+09:00"));
     service.start();
     await vi.waitFor(() => expect(notifier.notify.mock.calls.at(-1)?.[0].status).toBe("withdrawn"));
-    expect(await events.listSuspected()).toHaveLength(0);
+    expect(await events.listUnconfirmed()).toHaveLength(0);
   });
 
   it("keeps quakes in the same area a minute apart separate", async () => {

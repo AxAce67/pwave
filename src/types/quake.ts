@@ -1,6 +1,7 @@
 export type QuakeEventStatus =
   | "suspected"
   | "withdrawn"
+  | "forecast"
   | "warning"
   | "cancelled"
   | "detected"
@@ -10,7 +11,7 @@ export type AlertState = "none" | "watch" | "warning" | "major" | "cancelled";
 export type QuakeImageStatus = "pending" | "attached" | "unavailable";
 export type Language = "ja" | "en";
 export type ImageMode = "yahoo_best_effort";
-export type QuakeSourceName = "p2pquake" | "jma" | "yahoo";
+export type QuakeSourceName = "p2pquake" | "jma" | "yahoo" | "wolfx";
 
 export interface GuildQuakeSettings {
   guildId: string;
@@ -21,6 +22,8 @@ export interface GuildQuakeSettings {
   regions: string[];
   notifyShaking: boolean;
   notifyTsunami: boolean;
+  /** Early warnings below the warning level. Only applies while every quake in Japan is followed. */
+  notifyForecast: boolean;
   /** Only applies while every quake in Japan is followed too. */
   notifyOverseas: boolean;
   mentionRoleId: string | null;
@@ -43,6 +46,9 @@ export interface EewWarning {
   serial: number;
   issuedAt: number;
   cancelled: boolean;
+  /** Below the warning level. Missing in events stored by earlier versions. */
+  isForecast?: boolean;
+  source?: "p2pquake" | "wolfx";
   /** Null when JMA only assumed a hypocenter. */
   hypocenterName: string | null;
   latitude: number | null;

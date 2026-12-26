@@ -13,7 +13,9 @@ import type { QuakeEvent } from "../types/quake.js";
 import { JmaClient, type JmaReport } from "../sources/jma-client.js";
 import { P2PQuakeHistoryClient } from "../sources/p2pquake-history-client.js";
 import { P2PQuakeClient } from "../sources/p2pquake-client.js";
+import type { WolfxClient, WolfxEew } from "../sources/wolfx-client.js";
 import { YahooImageClient } from "../sources/yahoo-image-client.js";
+import { parseP2PQuakeEew, parseWolfxEew, type EewReport } from "../domain/eew.js";
 import { KeyedQueue } from "../utils/async.js";
 import { parseP2PQuakeTimestamp } from "../utils/time.js";
 import type { Arrival } from "./delivery-timing.js";
@@ -28,6 +30,8 @@ const SHUTDOWN_GRACE_MS = 5000;
 
 /** The first official report took up to about four minutes in recorded data. */
 const SUSPECTED_TIMEOUT_MS = 6 * 60 * 1000;
+/** Weak quakes take longer, and many forecasts are never followed by a report. */
+const FORECAST_TIMEOUT_MS = 10 * 60 * 1000;
 const URGENT_MAX_AGE_MS = 3 * 60 * 1000;
 const CATCH_UP_WINDOW_MS = 15 * 60 * 1000;
 const TSUNAMI_CATCH_UP_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -68,6 +72,7 @@ export class QuakeIngestService {
   constructor(
     private readonly config: AppConfig,
     private readonly p2pquakeClient: P2PQuakeClient,
+    private readonly wolfxClient: WolfxClient,
     private readonly historyClient: P2PQuakeHistoryClient,
     private readonly jmaClient: JmaClient,
     private readonly yahooClient: YahooImageClient,
@@ -85,7 +90,8 @@ export class QuakeIngestService {
       onMessage: (message) => this.track(this.handleMessage(message, describeArrival(message))),
       onConnected: () => void this.track(this.catchUp())
     });
-    void this.track(this.resumeSuspected());
+    this.wolfxClient.start({ onEew: (raw) => this.track(this.handleWolfx(raw)) });
+    void this.track(this.resumeUnconfirmed());
     void this.track(this.backfill());
     this.repeat(() => this.pollJma(), this.config.JMA_POLL_INTERVAL_MS);
     this.repeat(() => this.prune(), PRUNE_INTERVAL_MS);
@@ -102,6 +108,7 @@ export class QuakeIngestService {
     this.abortController.abort();
     this.timers.forEach(clearInterval);
     this.timers = [];
+    this.wolfxClient.stop();
     await this.p2pquakeClient.stop();
 
     // Let deliveries finish before the database closes, but never hang the shutdown.
@@ -265,11 +272,32 @@ export class QuakeIngestService {
   }
 
   private async handleWarning(raw: RawEewEvent, arrival?: Arrival): Promise<void> {
+    const report = raw.test ? null : parseP2PQuakeEew(raw);
+    if (report) {
+      await this.handleEew(report, arrival);
+    }
+  }
+
+  private async handleWolfx(raw: WolfxEew): Promise<void> {
+    const receivedAt = Date.now();
+    const report = parseWolfxEew(raw);
+    if (report) {
+      const { issuedAt, isForecast } = report.eew;
+      const kind = isForecast ? "Forecast" : "Warning";
+      await this.handleEew(report, { source: "wolfx", kind, issuedAt, relayedAt: null, receivedAt });
+    }
+  }
+
+  private async handleEew(report: EewReport, arrival?: Arrival): Promise<void> {
     // Cancellations always apply, however late.
-    if (raw.test || (!raw.cancelled && this.isStale(raw.issue.time))) {
+    if (!report.eew.cancelled && !(Date.now() - report.eew.issuedAt <= URGENT_MAX_AGE_MS)) {
       return;
     }
-    await this.notifyIfChanged(await this.serialized(() => this.mergeService.ingestWarning(raw)), arrival);
+    const result = await this.serialized(() => this.mergeService.ingestEew(report));
+    if (result?.changed && result.event.status === "forecast") {
+      this.scheduleWithdrawal(result.event);
+    }
+    await this.notifyIfChanged(result, arrival);
   }
 
   private async handleUserquake(raw: RawUserquakeEvaluation, arrival?: Arrival): Promise<void> {
@@ -294,8 +322,8 @@ export class QuakeIngestService {
     }
   }
 
-  private async resumeSuspected(): Promise<void> {
-    for (const event of await this.events.listSuspected()) {
+  private async resumeUnconfirmed(): Promise<void> {
+    for (const event of await this.events.listUnconfirmed()) {
       this.scheduleWithdrawal(event);
     }
   }
@@ -306,13 +334,14 @@ export class QuakeIngestService {
 
   private async withdrawAfterTimeout(event: QuakeEvent): Promise<void> {
     const { signal } = this.abortController;
-    const waitMs = Math.max(0, event.occurredAt + SUSPECTED_TIMEOUT_MS - Date.now());
+    const timeoutMs = event.status === "forecast" ? FORECAST_TIMEOUT_MS : SUSPECTED_TIMEOUT_MS;
+    const waitMs = Math.max(0, event.occurredAt + timeoutMs - Date.now());
     await sleep(waitMs, undefined, { signal }).catch(() => undefined);
     if (signal.aborted) {
       return;
     }
 
-    const withdrawn = await this.serialized(() => this.mergeService.withdrawSuspected(event.id));
+    const withdrawn = await this.serialized(() => this.mergeService.withdraw(event.id, event.status));
     if (withdrawn) {
       await this.notificationService.notify(withdrawn);
     }

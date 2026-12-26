@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultGuildQuakeSettings, createDraftFromRawP2PQuakeEvent } from "../src/domain/quake-event.js";
+import { parseWolfxEew } from "../src/domain/eew.js";
 import { listAreaPrefectures } from "../src/domain/prefectures.js";
 import { createQuakeNotice, createTsunamiNotice } from "../src/services/notices.js";
 import type { GuildQuakeSettings, QuakeEvent } from "../src/types/quake.js";
 import type { TsunamiGrade } from "../src/types/tsunami.js";
-import { KANAGAWA, quakeEvent, report } from "./fixtures.js";
+import { KANAGAWA, quakeEvent, report, wolfx } from "./fixtures.js";
 
 const follow = (regions: string[], thresholdIntensity = 0): GuildQuakeSettings => ({
   ...createDefaultGuildQuakeSettings("guild"),
@@ -51,6 +52,21 @@ describe("region filter", () => {
     expect(wants(warned("北海道道東"), follow(["北海道"], 45))).toBe(true);
     expect(wants(warned("北海道道東"), follow(["東京"], 45))).toBe(false);
     expect(wants(warned("未知の地域"), follow(["東京"], 45))).toBe(true);
+  });
+
+  it("limits forecasts to servers that follow every quake, unless shaking is wanted too", () => {
+    const eew = parseWolfxEew(wolfx(1))?.eew ?? null;
+    const isWanted = (changes: Partial<GuildQuakeSettings>, feltAreas: string[] = []) =>
+      createQuakeNotice(quakeEvent({ status: "forecast", maxIntensity: null, eew, feltAreas }), async () => null).isWanted({
+        ...createDefaultGuildQuakeSettings("guild"),
+        ...changes
+      });
+    expect(isWanted({})).toBe(true);
+    expect(isWanted({ notifyForecast: false })).toBe(false);
+    expect(isWanted({ thresholdIntensity: 30 })).toBe(false);
+    expect(isWanted({ regions: ["東京"] })).toBe(false);
+    expect(isWanted({ regions: ["東京"] }, ["東京"])).toBe(true);
+    expect(isWanted({ notifyForecast: false, notifyShaking: false }, ["東京"])).toBe(false);
   });
 
   it("raises tsunami alerts by the grade in the selected prefectures", () => {

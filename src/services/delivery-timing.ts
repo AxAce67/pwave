@@ -2,7 +2,7 @@ import type { DeliveryTimingRepository } from "../storage/repositories.js";
 
 /** Where a piece of information came from and when. Omitted for information caught up on later. */
 export interface Arrival {
-  source: "p2pquake" | "jma";
+  source: "p2pquake" | "jma" | "wolfx";
   kind: string;
   /** Official announcement time. JMA often rounds it down to the minute. */
   issuedAt: number | null;

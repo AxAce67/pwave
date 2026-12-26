@@ -45,6 +45,7 @@ describe("QuakeNotificationService", () => {
       regions: [],
       notifyShaking: true,
       notifyTsunami: true,
+      notifyForecast: true,
       notifyOverseas: true,
       mentionRoleId: null,
       mentionThreshold: 45,

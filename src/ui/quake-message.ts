@@ -7,6 +7,7 @@ import {
   MAP_FILE_NAME,
   NEUTRAL_COLOR,
   P2PQUAKE_URL,
+  WOLFX_URL,
   formatMoment,
   formatScale,
   getScaleColor,
@@ -87,6 +88,9 @@ function formatSources(texts: Texts, event: QuakeEvent, hasMap: boolean): string
   return links.join(texts.dot);
 }
 
+const formatEewSources = (texts: Texts): string =>
+  `[${texts.sourceNames.jma}](${JMA_QUAKE_URL})${texts.dot}[${texts.sourceNames.wolfx}](${WOLFX_URL})`;
+
 function buildPreliminaryMessage(texts: Texts, event: QuakeEvent, hasMap: boolean): NoticeMessage {
   const embed = new EmbedBuilder().setColor(NEUTRAL_COLOR).setFooter({ text: texts.officialNote });
   const moment = formatMoment(texts, event.occurredAt);
@@ -109,19 +113,42 @@ function buildPreliminaryMessage(texts: Texts, event: QuakeEvent, hasMap: boolea
     }
     case "withdrawn":
     case "cancelled": {
-      const { author, title, description, preview } =
-        event.status === "withdrawn" ? texts.withdrawn : texts.warningCancelled;
+      const isWithdrawn = event.status === "withdrawn";
+      // A forecast is also withdrawn when no report follows, just like shaking.
+      const { author, title, description, preview } = event.eew?.isForecast
+        ? isWithdrawn ? texts.forecastEnded : texts.forecastCancelled
+        : isWithdrawn ? texts.withdrawn : texts.warningCancelled;
       embed.setAuthor({ name: author }).setTitle(title).setDescription(`${moment}\n${description}`);
       return { content: preview, embeds: [embed] };
+    }
+    case "forecast": {
+      const { author, title, description, preview } = texts.forecast;
+      const place = event.eew?.hypocenterName ? texts.place(event.eew.hypocenterName) : null;
+      const credit = `-# ${texts.sources}: ${formatEewSources(texts)}`;
+      const content = preview(place);
+      embed.setColor(0x7048e8);
+      if (hasMap) {
+        embed.setDescription(`${description}\n\n${credit}`).setImage(`attachment://${MAP_FILE_NAME}`);
+        return { content, embeds: [embed], alt: `${content}\n${texts.warning.estimated(texts.map.moment(event.occurredAt))}` };
+      }
+      embed
+        .setAuthor({ name: author })
+        .setTitle(title)
+        .setDescription(`${texts.warning.estimated(moment)}\n${description}\n\n${credit}`);
+      if (place) {
+        embed.addFields({ name: texts.warning.hypocenter, value: place });
+      }
+      return { content, embeds: [embed] };
     }
     default: {
       const { author, title, advice, estimated, areas, hypocenter, preview } = texts.warning;
       const place = event.eew?.hypocenterName ? texts.place(event.eew.hypocenterName) : null;
       const warnedAreas = event.eew ? formatWarningAreas(texts, event.eew) : texts.unknown;
+      const credit = event.eew?.source === "wolfx" ? `\n\n-# ${texts.sources}: ${formatEewSources(texts)}` : "";
       if (hasMap) {
         embed
           .setColor(0xff2800)
-          .setDescription(`**${advice}**\n\n${warnedAreas}`)
+          .setDescription(`**${advice}**\n\n${warnedAreas}${credit}`)
           .setImage(`attachment://${MAP_FILE_NAME}`);
         return { content: preview(place), embeds: [embed], alt: `${preview(place)}\n${estimated(texts.map.moment(event.occurredAt))}` };
       }
@@ -129,7 +156,7 @@ function buildPreliminaryMessage(texts: Texts, event: QuakeEvent, hasMap: boolea
         .setAuthor({ name: author(event.eew?.serial ?? null) })
         .setTitle(title)
         .setColor(0xff2800)
-        .setDescription(`**${advice}**\n${estimated(moment)}`)
+        .setDescription(`**${advice}**\n${estimated(moment)}${credit}`)
         .addFields({ name: areas, value: warnedAreas });
       if (place) {
         embed.addFields({ name: hypocenter, value: place });
@@ -150,12 +177,12 @@ function buildReportMessage(texts: Texts, event: QuakeEvent, hasMap: boolean): N
     event.magnitude !== null || event.depthKm !== null
       ? `${texts.quake.magnitude} ${formatMagnitude(texts, event.magnitude)}${texts.dot}${depth}`
       : null,
-    event.eew && (event.eew.cancelled ? texts.quake.warningCancelled : texts.quake.warningIssued)
+    event.eew && !event.eew.isForecast && (event.eew.cancelled ? texts.quake.warningCancelled : texts.quake.warningIssued)
   ].filter((line) => line !== null);
   const intensities = formatIntensities(texts, event.intensities, hasMap);
   // The rest is on the map or in the content line.
   const shownLines = hasMap
-    ? [isTsunamiExpected && tsunami.full, event.eew?.cancelled && texts.quake.warningCancelled].filter(Boolean)
+    ? [isTsunamiExpected && tsunami.full, event.eew?.cancelled && !event.eew.isForecast && texts.quake.warningCancelled].filter(Boolean)
     : lines;
 
   // The content line already works as the headline, so the embed does not repeat it.

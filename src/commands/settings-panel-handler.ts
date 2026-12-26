@@ -99,6 +99,8 @@ export class SettingsPanelHandler {
         return { notifyShaking: !current.notifyShaking };
       case PANEL_IDS.tsunami:
         return { notifyTsunami: !current.notifyTsunami };
+      case PANEL_IDS.forecast:
+        return { notifyForecast: !current.notifyForecast };
       case PANEL_IDS.overseas:
         return { notifyOverseas: !current.notifyOverseas };
       case PANEL_IDS.mentionRole:

@@ -9,6 +9,7 @@ import {
   type MessageActionRowComponentBuilder
 } from "discord.js";
 import { PREFECTURES } from "../domain/prefectures.js";
+import { followsEverything } from "../domain/quake-event.js";
 import { NOTIFICATION_CHANNEL_TYPES, type SettingsProblems } from "../services/channel-access.js";
 import type { GuildQuakeSettings, Language } from "../types/quake.js";
 import { NEUTRAL_COLOR, formatScale } from "./format.js";
@@ -21,6 +22,7 @@ export const PANEL_IDS = {
   regionsWest: "quake-settings:regions-west",
   shaking: "quake-settings:shaking",
   tsunami: "quake-settings:tsunami",
+  forecast: "quake-settings:forecast",
   overseas: "quake-settings:overseas",
   enabled: "quake-settings:enabled",
   test: "quake-settings:test",
@@ -33,6 +35,7 @@ export const PANEL_IDS = {
 
 export const SECOND_PAGE_IDS: readonly string[] = [
   PANEL_IDS.more,
+  PANEL_IDS.forecast,
   PANEL_IDS.overseas,
   PANEL_IDS.mentionRole,
   PANEL_IDS.mentionThreshold,
@@ -64,10 +67,6 @@ function buildToggle({ settings: labels }: Texts, customId: string, label: strin
     .setStyle(isOn ? ButtonStyle.Success : ButtonStyle.Secondary);
 }
 
-/** Overseas quakes have no intensity in Japan, so any narrower choice leaves them out. */
-const canFollowOverseas = ({ thresholdIntensity, regions }: GuildQuakeSettings): boolean =>
-  thresholdIntensity === 0 && regions.length === 0;
-
 function buildThresholdSelect(
   customId: string,
   thresholds: readonly number[],
@@ -96,6 +95,9 @@ export function buildSettingsEmbed(settings: GuildQuakeSettings, problems = NO_P
   const texts = getTexts(settings.language);
   const { settings: labels } = texts;
 
+  const describeBroad = (isOn: boolean): string =>
+    !followsEverything(settings) ? labels.allOnlyNote : isOn ? labels.on : labels.off;
+
   const channel = `<#${channelId}>`;
   const summary = !channelId ? labels.chooseChannel : enabled ? labels.active(channel) : labels.paused(channel);
   const role = `<@&${mentionRoleId}>`;
@@ -112,11 +114,8 @@ export function buildSettingsEmbed(settings: GuildQuakeSettings, problems = NO_P
       { name: labels.threshold, value: formatThreshold(texts, settings.thresholdIntensity), inline: true },
       { name: labels.shaking, value: settings.notifyShaking ? labels.on : labels.off, inline: true },
       { name: labels.tsunami, value: settings.notifyTsunami ? labels.on : labels.off, inline: true },
-      {
-        name: labels.overseas,
-        value: !canFollowOverseas(settings) ? labels.overseasNote : settings.notifyOverseas ? labels.on : labels.off,
-        inline: true
-      },
+      { name: labels.forecast, value: describeBroad(settings.notifyForecast), inline: true },
+      { name: labels.overseas, value: describeBroad(settings.notifyOverseas), inline: true },
       {
         name: labels.regions,
         value: regions.length > 0 ? `${texts.list(regions.map(texts.place))}\n${labels.regionNote}` : labels.allRegions
@@ -209,7 +208,8 @@ export function buildSecondPage(settings: GuildQuakeSettings, problems = NO_PROB
       row(languages),
       row(
         new ButtonBuilder().setCustomId(PANEL_IDS.back).setLabel(labels.back).setStyle(ButtonStyle.Secondary),
-        buildToggle(texts, PANEL_IDS.overseas, labels.overseas, settings.notifyOverseas).setDisabled(!canFollowOverseas(settings))
+        buildToggle(texts, PANEL_IDS.forecast, labels.forecast, settings.notifyForecast).setDisabled(!followsEverything(settings)),
+        buildToggle(texts, PANEL_IDS.overseas, labels.overseas, settings.notifyOverseas).setDisabled(!followsEverything(settings))
       )
     ]
   };

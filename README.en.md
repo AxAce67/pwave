@@ -10,7 +10,7 @@ A Discord bot for earthquake and tsunami alerts in Japan. It posts one message p
 ## Features
 
 - Reports detected shaking as "unconfirmed" before JMA publishes anything
-- Announces Earthquake Early Warnings (alerts) and their cancellations
+- Announces Earthquake Early Warnings (alerts and forecasts) and their cancellations
 - Updates the same message from the first intensity report to the final details
 - Also replies to the message for warnings and cancellations, because edits do not trigger notifications
 - Announces tsunami warnings and advisories, along with changes and cancellations
@@ -26,6 +26,7 @@ A Discord bot for earthquake and tsunami alerts in Japan. It posts one message p
 | Stage | Trigger | What is shown |
 |---|---|---|
 | Shaking detected | Analysis of reports from P2PQuake users | Unconfirmed. Changes to "no announcement" if JMA publishes nothing within 6 minutes |
+| Forecast | Earthquake Early Warning (forecast) | Estimated hypocenter. Predicted intensity and magnitude are not shown. Changes to "no report" if no intensity is published within 10 minutes |
 | Warning | Earthquake Early Warning (alert) | Areas where strong shaking is expected. Predicted intensity and magnitude are not shown |
 | Earthquake report | JMA announcement | Intensity, hypocenter, magnitude and tsunami status |
 
@@ -40,6 +41,12 @@ Choose prefectures in `/quake settings` to receive only information that affects
 - Earthquake reports are sent when the intensity in the chosen prefectures reaches the minimum intensity. Overseas earthquakes are not sent.
 - Early warnings, tsunami alerts and shaking alerts are sent when their areas include a chosen prefecture.
 - Once a message is posted, it keeps being updated even if later reports no longer match.
+
+### Early Warning forecasts
+
+JMA also issues these for weaker earthquakes that do not reach the alert level. They arrive before the intensity reports, but they are estimates that may change or be cancelled. Small earthquakes often have none, and a forecast can arrive after the shaking.
+
+They are sent when the minimum intensity is "All earthquakes" and no prefectures are chosen. You can turn them off under "More settings" in `/quake settings`.
 
 ### Overseas earthquakes
 
@@ -92,6 +99,7 @@ Only `DISCORD_TOKEN` and `DISCORD_CLIENT_ID` are required. See [.env.example](.e
 | `LOG_LEVEL` | Log verbosity |
 | `HEALTH_PORT` | Port of the HTTP server for monitoring (not started when empty) |
 | `P2PQUAKE_LOG_INCOMING` | Set to `true` to log every incoming message |
+| `WOLFX_WS_URL` | Where to receive Early Warning forecasts. Leave empty to turn them off |
 | `YAHOO_IMAGE_RETRY_DELAYS_MS` | When to try fetching the image, in milliseconds after a report arrives |
 | `JMA_POLL_INTERVAL_MS` | How often to check JMA data, in milliseconds |
 
@@ -107,7 +115,7 @@ docker run -d --name pwave --restart unless-stopped --env-file .env \
 Two copies running on one token send every alert twice. When updating, stop the old one before starting the new one.
 
 - `/live` returns 200 while the process works (for the container health check).
-- `/ready` returns 200 while both Discord and P2PQuake are connected, and 503 otherwise (for monitoring).
+- `/ready` returns 200 while both Discord and P2PQuake are connected, and 503 otherwise (for monitoring). It also shows the state of Wolfx, which does not affect the result.
 
 ## Backups
 
@@ -125,7 +133,7 @@ npm run timings # Time from announcement to post over the last 30 days
 
 | Directory | Role |
 |---|---|
-| `src/sources` | Fetching from P2PQuake, JMA and Yahoo |
+| `src/sources` | Fetching from P2PQuake, Wolfx, JMA and Yahoo |
 | `src/domain` | Matching earthquakes, deciding their stage and interpreting tsunami data |
 | `src/services` | Receiving, merging and notifying |
 | `src/storage` | SQLite persistence |
@@ -136,11 +144,15 @@ npm run timings # Time from announcement to post over the last 30 days
 
 - [Japan Meteorological Agency](https://www.jma.go.jp/bosai/map.html#contents=earthquake_map) (earthquake data, reformatted for display)
 - [P2PQuake](https://www.p2pquake.net/) (earthquake, tsunami and early warning information is based on JMA announcements)
+- [Wolfx Project](https://wolfx.jp/) (Earthquake Early Warnings, based on JMA announcements)
 - [JMA multilingual dictionary](https://www.data.jma.go.jp/developer/multilingual.html) (English place names and safety advice, partly adapted)
 - [Yahoo! JAPAN Weather & Disaster](https://typhoon.yahoo.co.jp/weather/jp/earthquake/list/) (fallback intensity maps)
 - [JMA GIS data](https://www.data.jma.go.jp/developer/gis.html) and [intensity stations](https://www.data.jma.go.jp/eqev/data/intens-st/) (processed into `assets/`; rebuild with `scripts/build-map-assets.py`)
 - [Natural Earth](https://www.naturalearthdata.com/) (world map, public domain; rebuilt by `scripts/build-world-map.py`)
 - [Noto Sans JP](https://github.com/notofonts/noto-cjk) (map text, SIL Open Font License 1.1)
+
+> [!IMPORTANT]
+> Wolfx data needs no permission while the bot only serves you or your household. To offer the bot to others, read the [terms](https://wolfx.jp/en/legal/terms) and get any permission you need, or leave `WOLFX_WS_URL` empty.
 
 ## License
 

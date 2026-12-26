@@ -18,6 +18,7 @@ import {
   text,
   type Point
 } from "./map-canvas.js";
+import { buildForecastMapSvg } from "./forecast-map.js";
 import { buildOverseasMapSvg } from "./overseas-map.js";
 import { PREFECTURE_AREAS } from "./prefecture-areas.js";
 import { buildShakingMapSvg } from "./shaking-map.js";
@@ -164,6 +165,8 @@ export function canDrawQuakeMap(event: QuakeEvent): boolean {
   switch (event.status) {
     case "warning":
       return (event.eew?.areas.length ?? 0) > 0;
+    case "forecast":
+      return event.eew !== null && event.eew.latitude !== null && event.eew.longitude !== null;
     case "suspected":
       return event.feltAreas.length > 0;
     default:
@@ -177,6 +180,9 @@ export function canDrawQuakeMap(event: QuakeEvent): boolean {
 function buildSvg(event: QuakeEvent, language: Language, isTest: boolean): string | null {
   if (event.status === "warning") {
     return buildWarningMapSvg(event, language);
+  }
+  if (event.status === "forecast") {
+    return buildForecastMapSvg(event, language);
   }
   if (event.status === "suspected") {
     return buildShakingMapSvg(event, language);

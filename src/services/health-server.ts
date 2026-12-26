@@ -10,6 +10,8 @@ export class HealthServer {
 
   constructor(
     private readonly connections: Readonly<Record<string, () => boolean>>,
+    /** Shown, but the bot counts as ready without them. */
+    private readonly optional: Readonly<Record<string, () => boolean>>,
     private readonly logger: pino.Logger
   ) {}
 
@@ -24,11 +26,11 @@ export class HealthServer {
         return respond(200, { ok: true });
       }
       if (request.url === "/ready") {
-        const connections = Object.fromEntries(
-          Object.entries(this.connections).map(([name, isConnected]) => [name, isConnected()])
-        );
+        const check = (group: Readonly<Record<string, () => boolean>>) =>
+          Object.fromEntries(Object.entries(group).map(([name, isConnected]) => [name, isConnected()]));
+        const connections = check(this.connections);
         const ok = Object.values(connections).every(Boolean);
-        return respond(ok ? 200 : 503, { ok, ...connections });
+        return respond(ok ? 200 : 503, { ok, ...connections, ...check(this.optional) });
       }
       return respond(404, { ok: false });
     });

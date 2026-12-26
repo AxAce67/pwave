@@ -8,7 +8,9 @@ import { parseTsunamiAreas } from "../src/domain/tsunami.js";
 import { createDefaultGuildQuakeSettings } from "../src/domain/quake-event.js";
 import { PREFECTURES } from "../src/domain/prefectures.js";
 import { buildSecondPage, buildSettingsPanel } from "../src/ui/settings-panel.js";
-import { quakeEvent, tsunami } from "./fixtures.js";
+import { parseWolfxEew } from "../src/domain/eew.js";
+import type { QuakeEvent } from "../src/types/quake.js";
+import { quakeEvent, tsunami, wolfx } from "./fixtures.js";
 
 describe("buildTsunamiMessage", () => {
   it("fits every forecast area within Discord's limits", () => {
@@ -154,6 +156,23 @@ describe("English display", () => {
     }
     expect(messages[0]?.content).toContain("Eastern Kanagawa Prefecture | Max intensity 3");
     expect(JSON.stringify(messages[3]?.embeds[0].toJSON())).toContain("3 m · Dec 25, 8:40");
+  });
+
+  it("calls a forecast an estimate through every ending, in both languages", () => {
+    const eew = parseWolfxEew(wolfx(1))?.eew ?? null;
+    const build = (status: QuakeEvent["status"], language: "ja" | "en", hasMap = false) => {
+      const { content, embeds, alt } = buildQuakeMessage(quakeEvent({ status, eew, maxIntensity: null }), language, hasMap);
+      return JSON.stringify([content, embeds[0].toJSON(), alt]);
+    };
+    for (const status of ["forecast", "cancelled", "withdrawn"] as const) {
+      expect(build(status, "ja")).toContain("予報");
+      expect(build(status, "ja")).not.toContain("警報");
+      expect(build(status, "en")).not.toMatch(JAPANESE);
+    }
+    expect(build("forecast", "ja")).toContain("Wolfx");
+    expect(build("forecast", "ja", true)).toContain("Wolfx");
+    // A quake that only had a forecast must not read as if a warning had been issued.
+    expect(build("final", "ja")).not.toContain("緊急地震速報");
   });
 
   it("builds valid settings pages in both languages", () => {

@@ -36,7 +36,7 @@ export const ja = {
   officialNote: "必ず気象庁などの公式情報も確認してください",
   updatesNote: "続報で更新します",
   sources: "情報源",
-  sourceNames: { jma: "気象庁", p2pquake: "P2P地震情報", yahoo: "Yahoo!天気・災害" },
+  sourceNames: { jma: "気象庁", p2pquake: "P2P地震情報", yahoo: "Yahoo!天気・災害", wolfx: "Wolfx Project" },
 
   scales: {
     10: "震度1",
@@ -126,6 +126,8 @@ export const ja = {
     eruptionMark: "×　噴火した場所",
     tsunamiInJapan: "日本の津波",
     warningActions: ["頭を守って", "机の下へ"],
+    forecast: "予報",
+    forecastNotes: ["推定は変わることがあります", "気象庁の発表で更新します"],
     estimatedTime: "推定される発生時刻",
     serial: (serial: number) => `第${serial}報`,
     height: "予想される最大の高さ",
@@ -176,6 +178,25 @@ export const ja = {
     description: "先ほどの緊急地震速報（警報）は取り消されました。",
     preview: "【取消】緊急地震速報（警報）は取り消されました",
     alert: "緊急地震速報（警報）は取り消されました。"
+  },
+
+  forecast: {
+    author: "緊急地震速報（予報）",
+    title: "地震が発生したと推定されています",
+    description: "推定の情報で、変わったり取り消されたりすることがあります。揺れのあとに届くこともあります。気象庁の発表が届きしだい、このメッセージを更新します。",
+    preview: (place: string | null) => `【緊急地震速報・予報】${place ? `${place}で地震` : "地震が発生　震源は推定中"}`
+  },
+  forecastCancelled: {
+    author: "緊急地震速報（取消）",
+    title: "緊急地震速報は取り消されました",
+    description: "先ほどの緊急地震速報（予報）は取り消されました。",
+    preview: "【取消】緊急地震速報（予報）は取り消されました"
+  },
+  forecastEnded: {
+    author: "緊急地震速報（予報）の終了",
+    title: "震度の発表を確認できませんでした",
+    description: "揺れが小さく、震度1以上が観測されなかった可能性があります。くわしくは気象庁の情報を確認してください。",
+    preview: "【発表なし】先ほどの緊急地震速報（予報）のあと、震度の発表を確認できませんでした"
   },
 
   tsunami: {
@@ -246,7 +267,8 @@ export const ja = {
     shaking: "揺れの検知",
     tsunami: "津波",
     overseas: "海外の地震",
-    overseasNote: "「すべての地震」・全国のときだけ",
+    forecast: "緊急地震速報の予報",
+    allOnlyNote: "「すべての地震」・全国のときだけ",
     regions: "対象の地域",
     allRegions: "全国",
     regionNote: "「通知する震度」は、この地域の震度で判定します。",
@@ -328,6 +350,7 @@ export const ja = {
         lines: [
           "**揺れの検知**　利用者の報告による未確認の情報。誤検知もあります",
           "**緊急地震速報（警報）**　強い揺れが予想されるとき",
+          "**緊急地震速報（予報）**　それより弱い地震の推定。変わったり取り消されたりします",
           "**地震情報**　気象庁の発表。震度、震源、津波の有無",
           "**津波**　警報と注意報の発表から解除まで"
         ]
@@ -335,7 +358,8 @@ export const ja = {
       {
         name: "ご注意",
         lines: [
-          "非公式の bot です。遅れ、誤り、欠落がありえます。避難などの判断には、必ず気象庁などの公式情報を確認してください。"
+          "非公式の bot です。遅れ、誤り、欠落がありえます。避難などの判断には、必ず気象庁などの公式情報を確認してください。",
+          "データの提供: 気象庁、P2P地震情報、Wolfx Project"
         ]
       }
     ]

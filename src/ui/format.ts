@@ -16,6 +16,7 @@ export const FIELD_LIMIT = 1024;
 
 export const JMA_QUAKE_URL = "https://www.jma.go.jp/bosai/map.html#contents=earthquake_map";
 export const JMA_TSUNAMI_URL = "https://www.jma.go.jp/bosai/map.html#contents=tsunami";
+export const WOLFX_URL = "https://wolfx.jp/";
 export const P2PQUAKE_URL = "https://www.p2pquake.net/";
 
 /** Follows the JMA intensity palette. */

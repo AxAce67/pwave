@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { isAreaInRegions } from "../domain/prefectures.js";
-import { getIntensityIn, hasActiveWarning, isOverseas } from "../domain/quake-event.js";
+import { followsEverything, getIntensityIn, hasActiveWarning, isOverseas } from "../domain/quake-event.js";
 import { getGradeRank, getHighestGrade } from "../domain/tsunami.js";
 import type { AlertState, GuildQuakeSettings, Language, QuakeEvent } from "../types/quake.js";
 import type { TsunamiEvent } from "../types/tsunami.js";
@@ -91,9 +91,14 @@ export function createQuakeNotice(event: QuakeEvent, render: DrawMap): Notice {
     ),
     drawMap: canDrawQuakeMap(event) ? createDrawing(render) : null,
     // Shaking is reported before any intensity is known, so the threshold cannot apply to it.
-    isWanted: ({ notifyShaking, notifyOverseas, regions, thresholdIntensity }) => {
+    isWanted: (settings) => {
+      const { notifyShaking, notifyForecast, notifyOverseas, regions, thresholdIntensity } = settings;
+      const wantsShaking = notifyShaking && (regions.length === 0 || event.feltAreas.some((area) => regions.includes(area)));
       if (event.status === "suspected") {
-        return notifyShaking && (regions.length === 0 || event.feltAreas.some((area) => regions.includes(area)));
+        return wantsShaking;
+      }
+      if (event.status === "forecast") {
+        return (notifyForecast && followsEverything(settings)) || (event.feltAreas.length > 0 && wantsShaking);
       }
       if (isOverseas(event.issueType) && !notifyOverseas) {
         return false;

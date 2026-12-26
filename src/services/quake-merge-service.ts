@@ -1,17 +1,17 @@
 import type pino from "pino";
 import { QuakeEventRepository } from "../storage/repositories.js";
-import type { RawEewEvent, RawP2PQuakeEvent, RawUserquakeEvaluation } from "../types/p2pquake.js";
-import type { EewWarning, QuakeEvent, QuakeEventDraft, QuakeImageResult } from "../types/quake.js";
+import type { RawP2PQuakeEvent, RawUserquakeEvaluation } from "../types/p2pquake.js";
+import type { QuakeEvent, QuakeEventDraft, QuakeImageResult } from "../types/quake.js";
 import {
   createDraftFromRawP2PQuakeEvent,
   createPreliminaryEvent,
   getIssueRank,
   getStatusRank,
   isPreliminary,
-  listFeltPrefectures,
-  normalizeHypocenterName
+  listFeltPrefectures
 } from "../domain/quake-event.js";
-import { MATCH_WINDOW_MS, isAlreadyReported, matchReport, matchWarning } from "../domain/quake-matching.js";
+import { looksDifferent, supersedes, type EewReport } from "../domain/eew.js";
+import { MATCH_WINDOW_MS, isAlreadyReported, matchForecast, matchReport, matchWarning } from "../domain/quake-matching.js";
 import { parseP2PQuakeTimestamp } from "../utils/time.js";
 
 export interface MergeResult {
@@ -47,69 +47,64 @@ export class QuakeMergeService {
     return { event: merged, isNew: !existing, changed };
   }
 
-  async ingestWarning(raw: RawEewEvent): Promise<MergeResult | null> {
-    const known = await this.findByOfficialId(raw.issue.eventId);
-    const serial = Number(raw.issue.serial);
+  async ingestEew({ eew: next, occurredAt, raw }: EewReport): Promise<MergeResult | null> {
+    const source = next.source ?? "p2pquake";
+    const known = await this.findByOfficialId(next.eventId);
 
-    if (raw.cancelled) {
+    if (next.cancelled) {
       if (!known?.eew || known.eew.cancelled) {
         return null;
       }
       return this.saveChanges(known, {
         eew: { ...known.eew, cancelled: true },
-        status: known.status === "warning" ? "cancelled" : known.status
+        status: known.status === "warning" || known.status === "forecast" ? "cancelled" : known.status
       });
     }
-
-    if (!raw.earthquake || (known?.eew && (known.eew.cancelled || known.eew.serial >= serial))) {
+    if (known?.eew && !supersedes(next, known.eew)) {
       return null;
     }
 
-    const { hypocenter, condition, originTime } = raw.earthquake;
-    const isAssumed = condition === "仮定震源要素";
-    const hasLocation = !isAssumed && hypocenter?.latitude !== undefined && hypocenter.latitude > -200;
-    const occurredAt = parseP2PQuakeTimestamp(originTime);
-    const eew: EewWarning = {
-      eventId: raw.issue.eventId,
-      serial,
-      issuedAt: parseP2PQuakeTimestamp(raw.issue.time),
-      cancelled: false,
-      hypocenterName: isAssumed ? null : normalizeHypocenterName(hypocenter?.name),
-      latitude: hasLocation ? (hypocenter.latitude ?? null) : null,
-      longitude: hasLocation ? (hypocenter.longitude ?? null) : null,
-      areas: (raw.areas ?? []).map(({ pref, name }) => ({ pref, name }))
-    };
-
     const existing =
-      known ?? matchWarning(await this.events.findRecentCandidates(occurredAt, MATCH_WINDOW_MS), occurredAt, eew);
-    if (existing) {
-      return this.saveChanges(existing, {
-        eew,
-        ...(isPreliminary(existing) ? { status: "warning" as const, occurredAt } : {})
+      known ?? matchWarning(await this.events.findRecentCandidates(occurredAt, MATCH_WINDOW_MS), occurredAt, next);
+    if (!existing) {
+      return this.saveNew({
+        ...createPreliminaryEvent(`eew:${next.eventId}`, occurredAt, raw, source),
+        status: next.isForecast ? "forecast" : "warning",
+        eew: next
       });
     }
 
-    return this.saveNew({
-      ...createPreliminaryEvent(`eew:${eew.eventId}`, occurredAt, JSON.stringify(raw)),
-      status: "warning",
-      eew
+    if (source === "wolfx" && existing.eew && !looksDifferent(next, existing.eew)) {
+      const { event } = await this.saveChanges(existing, {
+        eew: { ...existing.eew, serial: next.serial, issuedAt: next.issuedAt }
+      });
+      return { event, isNew: false, changed: false };
+    }
+
+    const result = await this.saveChanges(existing, {
+      eew: next,
+      sourcesSeen: existing.sourcesSeen.includes(source) ? existing.sourcesSeen : [...existing.sourcesSeen, source],
+      ...(isPreliminary(existing) ? { status: next.isForecast ? ("forecast" as const) : ("warning" as const), occurredAt } : {})
     });
+    // Once intensities are known, a forecast has nothing to add.
+    return next.isForecast && !isPreliminary(existing) ? { ...result, changed: false } : result;
   }
 
   async ingestUserquake(raw: RawUserquakeEvaluation): Promise<MergeResult | null> {
     const id = `userquake:${raw.started_at}`;
     const felt = listFeltPrefectures(raw);
-    const existing = await this.events.findById(id);
+    const startedAt = parseP2PQuakeTimestamp(raw.started_at);
+    const candidates = await this.events.findRecentCandidates(startedAt, MATCH_WINDOW_MS);
+    const existing = (await this.events.findById(id)) ?? matchForecast(candidates, startedAt);
     if (existing) {
       const feltAreas = [...new Set([...existing.feltAreas, ...felt])];
-      if (existing.status !== "suspected" || feltAreas.length === existing.feltAreas.length) {
+      if ((existing.status !== "suspected" && existing.status !== "forecast") || feltAreas.length === existing.feltAreas.length) {
         return null;
       }
       return this.saveChanges(existing, { feltAreas });
     }
 
-    const startedAt = parseP2PQuakeTimestamp(raw.started_at);
-    if (isAlreadyReported(await this.events.findRecentCandidates(startedAt, MATCH_WINDOW_MS), startedAt)) {
+    if (isAlreadyReported(candidates, startedAt)) {
       return null;
     }
 
@@ -120,9 +115,10 @@ export class QuakeMergeService {
     });
   }
 
-  async withdrawSuspected(eventId: string): Promise<QuakeEvent | null> {
+  /** Does nothing if the event has moved on since. */
+  async withdraw(eventId: string, status: QuakeEvent["status"]): Promise<QuakeEvent | null> {
     const event = await this.events.findById(eventId);
-    if (event?.status !== "suspected") {
+    if (event?.status !== status) {
       return null;
     }
     return (await this.saveChanges(event, { status: "withdrawn" })).event;

@@ -162,6 +162,11 @@ describe("commands and settings panel", () => {
     expect(sendTestNotification).toHaveBeenCalledTimes(1);
   });
 
+  it("turns forecasts off", async () => {
+    await press(PANEL_IDS.forecast);
+    expect((await config.get("guild")).notifyForecast).toBe(false);
+  });
+
   it("combines both region menus and clears each on its own", async () => {
     await press(PANEL_IDS.regionsWest, ["沖縄", "大阪"]);
     await press(PANEL_IDS.regionsEast, ["東京"]);

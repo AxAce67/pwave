@@ -5,6 +5,7 @@ import type {
   RawTsunamiEvent,
   RawUserquakeEvaluation
 } from "../src/types/p2pquake.js";
+import type { WolfxEew } from "../src/sources/wolfx-client.js";
 import type { QuakeEvent } from "../src/types/quake.js";
 import { loadConfig, type AppConfig } from "../src/config/env.js";
 
@@ -72,6 +73,27 @@ export function warning(serial: number, overrides: Partial<RawEewEvent> = {}): R
     issue: { time: "2026/12/25 08:00:44", eventId: "20261225080035", serial: String(serial) },
     earthquake: { originTime: "2026/12/25 08:00:21", arrivalTime: "2026/12/25 08:00:35", hypocenter: KANAGAWA },
     areas: [{ pref: "神奈川", name: "神奈川県東部" }],
+    ...overrides
+  };
+}
+
+export function wolfx(serial: number, overrides: Partial<WolfxEew> = {}): WolfxEew {
+  return {
+    type: "jma_eew",
+    CodeType: "Ｍ、最大予測震度及び主要動到達予測時刻の緊急地震速報",
+    Issue: { Status: "通常" },
+    EventID: "20261225080035",
+    Serial: serial,
+    AnnouncedTime: "2026/12/25 08:00:40",
+    OriginTime: "2026/12/25 08:00:21",
+    Hypocenter: "神奈川県東部",
+    Latitude: 35.4,
+    Longitude: 139.6,
+    WarnArea: [],
+    isTraining: false,
+    isAssumption: false,
+    isWarn: false,
+    isCancel: false,
     ...overrides
   };
 }

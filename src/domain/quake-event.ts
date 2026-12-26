@@ -17,6 +17,7 @@ export function createDefaultGuildQuakeSettings(guildId: string): GuildQuakeSett
     regions: [],
     notifyShaking: true,
     notifyTsunami: true,
+    notifyForecast: true,
     notifyOverseas: true,
     mentionRoleId: null,
     mentionThreshold: WARNING_INTENSITY,
@@ -132,13 +133,19 @@ export function isPreliminary(event: Pick<QuakeEvent, "status">): boolean {
   return (
     event.status === "suspected" ||
     event.status === "withdrawn" ||
+    event.status === "forecast" ||
     event.status === "warning" ||
     event.status === "cancelled"
   );
 }
 
 export function hasActiveWarning(event: QuakeEvent): boolean {
-  return event.eew !== null && !event.eew.cancelled;
+  return event.eew !== null && !event.eew.cancelled && !event.eew.isForecast;
+}
+
+/** Some information comes without an intensity, so any narrower choice leaves it out. */
+export function followsEverything({ thresholdIntensity, regions }: Pick<GuildQuakeSettings, "thresholdIntensity" | "regions">): boolean {
+  return thresholdIntensity === 0 && regions.length === 0;
 }
 
 /** Highest known or warned intensity in the given prefectures, or 0. An empty list means all of Japan. */
@@ -260,14 +267,19 @@ export function createDraftFromRawP2PQuakeEvent(
   };
 }
 
-export function createPreliminaryEvent(id: string, occurredAt: number, rawPayload: string): QuakeEvent {
+export function createPreliminaryEvent(
+  id: string,
+  occurredAt: number,
+  rawPayload: string,
+  source: QuakeSourceName = "p2pquake"
+): QuakeEvent {
   const now = Date.now();
   return {
     id,
     canonicalEventId: null,
     temporaryEventKey: id,
     jmaEventId: null,
-    sourceFirst: "p2pquake",
+    sourceFirst: source,
     occurredAt,
     hypocenterName: null,
     latitude: null,
@@ -280,7 +292,7 @@ export function createPreliminaryEvent(id: string, occurredAt: number, rawPayloa
     status: "suspected",
     rawFastPayload: rawPayload,
     rawAuthoritativePayload: null,
-    sourcesSeen: ["p2pquake"],
+    sourcesSeen: [source],
     eew: null,
     feltAreas: [],
     intensities: {},

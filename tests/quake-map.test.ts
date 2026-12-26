@@ -3,12 +3,14 @@ import { summarizeAreaIntensities } from "../src/domain/seismic-areas.js";
 import { createTestEvent } from "../src/ui/quake-message.js";
 import { buildQuakeMapSvg, canDrawQuakeMap, renderQuakeMap } from "../src/ui/quake-map.js";
 import { buildTsunamiMapSvg } from "../src/ui/tsunami-map.js";
+import { parseWolfxEew } from "../src/domain/eew.js";
+import { buildForecastMapSvg } from "../src/ui/forecast-map.js";
 import { buildOverseasMapSvg } from "../src/ui/overseas-map.js";
 import { buildQuakeMessage } from "../src/ui/quake-message.js";
 import { buildShakingMapSvg } from "../src/ui/shaking-map.js";
 import type { QuakeEvent } from "../src/types/quake.js";
 import { buildWarningMapSvg } from "../src/ui/warning-map.js";
-import { quakeEvent } from "./fixtures.js";
+import { quakeEvent, wolfx } from "./fixtures.js";
 
 const JAPANESE = /[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]/;
 
@@ -121,6 +123,17 @@ describe("maps without intensities", () => {
     expect(svg).not.toMatch(/最大震度|#ff2800/);
     expect(buildShakingMapSvg(event, "en")).not.toMatch(JAPANESE);
     expect(canDrawQuakeMap({ ...event, status: "withdrawn" })).toBe(false);
+  });
+
+  it("shows only where a forecast places the quake, never how strong it is", () => {
+    const eew = parseWolfxEew(wolfx(1))?.eew ?? null;
+    const event = quakeEvent({ status: "forecast", maxIntensity: null, eew });
+    const svg = buildForecastMapSvg(event, "ja") ?? "";
+    expect(svg).toContain("予報");
+    expect(svg).toContain("神奈川県東部");
+    expect(svg).not.toMatch(/震度|規模|>M\d|#ff2800/);
+    expect(buildForecastMapSvg(event, "en")).not.toMatch(JAPANESE);
+    expect(canDrawQuakeMap(quakeEvent({ status: "forecast", eew: eew && { ...eew, latitude: null } }))).toBe(false);
   });
 
   it("draws overseas quakes across the Pacific, with Japan for comparison", () => {

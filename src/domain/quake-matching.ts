@@ -106,6 +106,14 @@ export function matchWarning(candidates: QuakeEvent[], occurredAt: number, eew: 
   return closest(reported, occurredAt) ?? closest(felt, occurredAt);
 }
 
+/** Shaking joins a forecast, so that servers without forecasts still hear about it. */
+export function matchForecast(candidates: QuakeEvent[], detectedAt: number): QuakeEvent | null {
+  return closest(
+    candidates.filter(({ status, occurredAt }) => status === "forecast" && couldBeFeltFrom(occurredAt, detectedAt)),
+    detectedAt
+  );
+}
+
 export function isAlreadyReported(candidates: QuakeEvent[], detectedAt: number): boolean {
   return candidates.some(
     (candidate) =>
