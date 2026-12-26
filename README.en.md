@@ -2,26 +2,43 @@
 
 [日本語](README.md) | English
 
-A Discord bot for earthquake and tsunami alerts in Japan. It posts one message per earthquake and keeps updating it as new information arrives. Messages are in Japanese by default; switch to English under "More settings" ("そのほかの設定") in `/quake settings`.
+[![CI](https://github.com/AxAce67/pwave/actions/workflows/ci.yml/badge.svg)](https://github.com/AxAce67/pwave/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-5FA04E?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![discord.js 14](https://img.shields.io/badge/discord.js-14-5865F2?logo=discord&logoColor=white)
+
+A Discord bot that reports earthquakes and tsunamis in Japan, with maps. It posts one message per earthquake and keeps updating that message as new information arrives.
+
+<img src="docs/images/intensity-en.png" width="600" alt="Map drawn by PWave, showing the maximum intensity, hypocenter, magnitude, depth and the intensity of each area">
 
 > [!WARNING]
 > This is an unofficial bot. Information may be delayed, wrong or missing. Always check official sources such as the Japan Meteorological Agency (JMA) before making safety decisions.
 
 ## Features
 
-- Reports detected shaking as "unconfirmed" before JMA publishes anything
-- Announces Earthquake Early Warnings (alerts and forecasts) and their cancellations
-- Updates the same message from the first intensity report to the final details
-- Also replies to the message for warnings and cancellations, because edits do not trigger notifications
-- Announces tsunami warnings and advisories, along with changes and cancellations
-- Mentions a role of your choice for strong earthquakes and tsunami warnings
-- Displays messages in Japanese or English
-- Can notify only when the prefectures you choose are affected, with the intensity or warning there shown first
-- Recovers information missed while disconnected, and keeps reporting earthquakes from JMA data if P2PQuake goes down
-- Draws maps of areas with many shaking reports, areas under an Earthquake Early Warning, intensities and hypocenters, overseas quakes and eruptions, and coasts under tsunami warnings, and updates them with every report (falls back to the Yahoo! JAPAN Weather & Disaster image)
-- Sends the server owner a direct message, once, when alerts can no longer be delivered
+- **Does not wait for the intensity report:** posts detected shaking and Earthquake Early Warnings before intensities are announced
+- **Keeps the channel quiet:** updates one message from the first report to the final details, and replies to it for warnings and cancellations
+- **Maps you can read at a glance:** redraws intensities, hypocenters, warning areas and tsunami coasts with every report
+- **Covers tsunamis:** follows Major Tsunami Warnings, Tsunami Warnings and Advisories until they are lifted
+- **Only what you need:** filters by intensity and prefecture, and can mention a role for strong earthquakes
+- **Keeps going:** continues reporting earthquakes from JMA data if P2PQuake goes down, recovers what was missed while disconnected, and sends the server owner one direct message when alerts can no longer be delivered
+- **Japanese and English:** messages are in Japanese by default; switch under "More settings" ("そのほかの設定") in `/quake settings`
+
+## Example maps
+
+Drawn from real past announcements.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/forecast-en.png" alt="Map of an Earthquake Early Warning forecast"><br><b>Early Warning (forecast)</b><br>Estimated hypocenter</td>
+<td width="50%"><img src="docs/images/warning-en.png" alt="Map of an Earthquake Early Warning"><br><b>Early Warning (alert)</b><br>Areas where strong shaking is expected</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/intensity-en.png" alt="Map of intensities"><br><b>Earthquake report</b><br>Intensity by area and hypocenter</td>
+<td width="50%"><img src="docs/images/tsunami-en.png" alt="Map of tsunami warnings"><br><b>Tsunami</b><br>Coasts under warnings and advisories</td>
+</tr>
+</table>
 
 ## Notification stages
+
+Information arrives in this order and updates the same message. Some earthquakes skip stages.
 
 | Stage | Trigger | What is shown |
 |---|---|---|
@@ -30,11 +47,28 @@ A Discord bot for earthquake and tsunami alerts in Japan. It posts one message p
 | Warning | Earthquake Early Warning (alert) | Areas where strong shaking is expected. Predicted intensity and magnitude are not shown |
 | Earthquake report | JMA announcement | Intensity, hypocenter, magnitude and tsunami status |
 
-Weak earthquakes are often not detected from user reports. In that case, the JMA announcement is the first notification.
+Weak earthquakes are often not detected from user reports. In that case, the first notification is an Early Warning forecast or the JMA announcement.
 
-Shaking alerts are sent before any intensity is known, so the minimum intensity setting does not apply to them. You can turn them off with `/quake settings`.
+## Usage
 
-### Region filter
+1. Invite the bot to your server (see [Self-hosting](#self-hosting)).
+2. Run `/quake setup` in the channel that should receive alerts.
+3. Choose the minimum intensity and regions with `/quake settings`.
+
+| Command | Description | Required permission |
+|---|---|---|
+| `/quake setup` | Send alerts to the current channel | Manage Server |
+| `/quake settings` | Set the channel, minimum intensity, regions, shaking and tsunami alerts, mentions and language | Manage Server |
+| `/quake disable` | Turn alerts off | Manage Server |
+| `/quake test` | Send a test alert | Manage Server |
+| `/quake status` | Show the current settings | None |
+| `/quake latest` | Show the latest earthquake on a map, with a menu of other recent ones | None |
+| `/quake help` | Explain how to use the bot and what it sends | None |
+
+### When notifications are sent
+
+<details>
+<summary><b>Region filter</b></summary>
 
 Choose prefectures in `/quake settings` to receive only information that affects them. With none selected, the bot covers all of Japan.
 
@@ -42,29 +76,50 @@ Choose prefectures in `/quake settings` to receive only information that affects
 - Early warnings, tsunami alerts and shaking alerts are sent when their areas include a chosen prefecture.
 - Once a message is posted, it keeps being updated even if later reports no longer match.
 
-### Early Warning forecasts
+</details>
+
+<details>
+<summary><b>Detected shaking</b></summary>
+
+Shaking alerts are sent before any intensity is known, so the minimum intensity setting does not apply to them. You can turn them off with `/quake settings`.
+
+</details>
+
+<details>
+<summary><b>Early Warning forecasts</b></summary>
 
 JMA also issues these for weaker earthquakes that do not reach the alert level. They arrive before the intensity reports, but they are estimates that may change or be cancelled. Small earthquakes often have none, and a forecast can arrive after the shaking.
 
 They are sent when the minimum intensity is "All earthquakes" and no prefectures are chosen. You can turn them off under "More settings" in `/quake settings`.
 
-### Overseas earthquakes
+</details>
+
+<details>
+<summary><b>Overseas earthquakes</b></summary>
 
 JMA also announces large earthquakes and eruptions abroad. They are sent when the minimum intensity is "All earthquakes" and no prefectures are chosen. You can turn them off under "More settings" in `/quake settings`.
 
-### Mentions
+</details>
+
+<details>
+<summary><b>Mentions</b></summary>
 
 Choose a role and an intensity under "More settings" in `/quake settings`. The role is mentioned once when that intensity is reached. Early warnings count as intensity 5 Lower or above. For tsunamis, the role is mentioned for Tsunami Warnings and Major Tsunami Warnings.
 
 Turn on "Allow anyone to @mention this role" in the role settings. The settings panel shows a warning if it is off.
 
-### Tsunami
+</details>
+
+<details>
+<summary><b>Tsunami</b></summary>
 
 Tsunami warnings and advisories are posted separately from earthquakes. The same message is updated from issue to cancellation, with a reply when the level is raised or the alert is lifted. The minimum intensity setting does not affect them.
 
 Tsunami information comes only from P2PQuake, so none arrives while P2PQuake is down.
 
-## Setup
+</details>
+
+## Self-hosting
 
 You need Node.js 24 or later and a bot created in the [Discord Developer Portal](https://discord.com/developers/applications).
 
@@ -77,19 +132,7 @@ npm run dev
 
 Invite the bot with the `bot` and `applications.commands` scopes and these permissions: View Channels, Send Messages, Embed Links, Read Message History and Attach Files (without Attach Files, our own map is not shown). Then run `/quake setup` in the channel that should receive alerts.
 
-## Commands
-
-| Command | Description | Required permission |
-|---|---|---|
-| `/quake setup` | Send alerts to the current channel | Manage Server |
-| `/quake settings` | Set the channel, minimum intensity, regions, shaking and tsunami alerts, mentions and language | Manage Server |
-| `/quake disable` | Turn alerts off | Manage Server |
-| `/quake test` | Send a test alert | Manage Server |
-| `/quake status` | Show the current settings | None |
-| `/quake latest` | Show the latest earthquake on a map, with a menu of other recent ones | None |
-| `/quake help` | Explain how to use the bot and what it sends | None |
-
-## Configuration
+### Environment variables
 
 Only `DISCORD_TOKEN` and `DISCORD_CLIENT_ID` are required. See [.env.example](.env.example) for all variables and their defaults.
 
@@ -103,7 +146,7 @@ Only `DISCORD_TOKEN` and `DISCORD_CLIENT_ID` are required. See [.env.example](.e
 | `YAHOO_IMAGE_RETRY_DELAYS_MS` | When to try fetching the image, in milliseconds after a report arrives |
 | `JMA_POLL_INTERVAL_MS` | How often to check JMA data, in milliseconds |
 
-## Running with Docker
+### Docker
 
 ```bash
 docker build -t pwave .
@@ -117,7 +160,7 @@ Two copies running on one token send every alert twice. When updating, stop the 
 - `/live` returns 200 while the process works (for the container health check).
 - `/ready` returns 200 while both Discord and P2PQuake are connected, and 503 otherwise (for monitoring). It also shows the state of Wolfx, which does not affect the result.
 
-## Backups
+### Backups
 
 The bot copies its database once a day to `backups/` next to it, and keeps seven days. To restore one, stop the bot, delete the `-wal` and `-shm` files of the database, and copy the backup over the database file.
 
