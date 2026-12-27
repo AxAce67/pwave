@@ -74,7 +74,7 @@ export const content: Record<Lang, Content> = {
       lead: "地震情報が発表されてから、Discord に投稿するまでの実測です。",
       marks: [["0", "気象庁が発表"], ["1.5", "受信"], ["1.9", "Discord に投稿"], ["2.8", "地図を追加"]],
       unit: "秒",
-      note: "2026年12月27日に届いた地震情報5件の中央値です。投稿までの時間は、いちばん速いもので1.4秒、遅いもので2.6秒でした。参加サーバーの数や通信の状況によって変わります。緊急地震速報と津波は、まだ記録がないので含めていません。",
+      note: "2026年12月27日に届いた地震情報5件の中央値です。投稿までの時間は、いちばん速いもので1.4秒、遅いもので2.6秒でした。参加サーバーの数や通信の状況によって変わります。緊急地震速報の予報は、2026年12月28日の茨城県沖の地震で、発表から2.2秒で投稿しました。まだこの1件だけなので、上の中央値には含めていません。警報と津波は、まだ記録がありません。",
       sourcesTitle: "情報源",
       sources: [
         [link("https://www.jma.go.jp/bosai/map.html#contents=earthquake_map", "気象庁"), "地震情報、津波、緊急地震速報の発表元です。PWave は気象庁のデータも1分ごとに直接確認するので、P2P地震情報が止まっても、地震情報と津波の情報は続きます。"],
@@ -187,7 +187,7 @@ export const content: Record<Lang, Content> = {
       lead: "Measured from the moment an earthquake report is announced to the moment it is on Discord.",
       marks: [["0", "JMA announces"], ["1.5", "Received"], ["1.9", "Posted"], ["2.8", "Map added"]],
       unit: "s",
-      note: "Medians for the five earthquake reports received on 27 December 2026. The fastest was posted in 1.4 seconds and the slowest in 2.6. Times vary with the number of servers and network conditions. Early warnings and tsunamis are not included, because there are no measurements yet.",
+      note: "Medians for the five earthquake reports received on 27 December 2026. The fastest was posted in 1.4 seconds and the slowest in 2.6. Times vary with the number of servers and network conditions. An Early Warning forecast for the earthquake off Ibaraki on 28 December 2026 was posted 2.2 seconds after it was issued. It is the only one so far, so it is not part of the medians above. There are no measurements yet for warnings or tsunamis.",
       sourcesTitle: "Sources",
       sources: [
         [link("https://www.jma.go.jp/bosai/map.html#contents=earthquake_map", "Japan Meteorological Agency"), "Issues the earthquake reports, tsunami warnings and early warnings. PWave also checks JMA directly every minute, so earthquake reports and tsunami alerts continue if P2PQuake goes down."],
