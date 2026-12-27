@@ -30,4 +30,17 @@ export class QuakeConfigService {
     await this.settings.save(updated);
     return updated;
   }
+
+  /** Catches guilds that removed the bot while it was not running. */
+  async removeLeftGuilds(hasLeft: (guildId: string) => Promise<boolean>): Promise<void> {
+    for (const guildId of await this.settings.listGuildIds()) {
+      if (await hasLeft(guildId)) {
+        await this.remove(guildId);
+      }
+    }
+  }
+
+  remove(guildId: string): Promise<void> {
+    return this.settings.remove(guildId);
+  }
 }

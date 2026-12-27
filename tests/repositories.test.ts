@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { QuakeConfigService } from "../src/services/quake-config-service.js";
 import { createDatabase } from "../src/storage/database.js";
 import {
   GuildSettingsRepository,
@@ -91,5 +92,30 @@ describe("repositories", () => {
     const stored = await notifications.load("event-1", "guild-1");
     expect(stored?.messageId).toBe("message-1");
     expect(stored?.sourceUrl).toBe("https://example.com/quake/1");
+  });
+
+  it("deletes everything about guilds that removed the bot, and nothing else", async () => {
+    const service = new QuakeConfigService(settings);
+    for (const guildId of ["left", "stays"]) {
+      await service.update(guildId, { enabled: true, channelId: "channel" });
+      await notifications.save({
+        eventId: "event-1",
+        guildId,
+        channelId: "channel",
+        messageId: "message",
+        lastRenderHash: "hash",
+        imageUrl: null,
+        sourceUrl: null,
+        imageStatus: "pending",
+        alertState: "none",
+        mentioned: false,
+        updatedAt: Date.now()
+      });
+    }
+
+    await service.removeLeftGuilds(async (guildId) => guildId === "left");
+
+    expect(await settings.listGuildIds()).toEqual(["stays"]);
+    expect((await notifications.listByEvent("event-1")).map(({ guildId }) => guildId)).toEqual(["stays"]);
   });
 });

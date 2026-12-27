@@ -181,6 +181,17 @@ export class GuildSettingsRepository {
     );
   }
 
+  async listGuildIds(): Promise<string[]> {
+    const rows = await this.db.all(`SELECT guild_id FROM guild_quake_settings`);
+    return rows.map((row) => String(row.guild_id));
+  }
+
+  /** Deletes everything stored about a guild. */
+  async remove(guildId: string): Promise<void> {
+    await this.db.run(`DELETE FROM guild_quake_settings WHERE guild_id = ?`, guildId);
+    await this.db.run(`DELETE FROM quake_notifications WHERE guild_id = ?`, guildId);
+  }
+
   async listEnabled(): Promise<GuildQuakeSettings[]> {
     const rows = await this.db.all(`SELECT * FROM guild_quake_settings WHERE enabled = 1`);
     return rows.map(mapSettings);
