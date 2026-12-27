@@ -58,6 +58,48 @@ describe("QuakeMergeService", () => {
     expect(second.event.id).toBe(first.event.id);
   });
 
+  describe("tsunami status", () => {
+    const report = (type: string, domesticTsunami: string, second: number): RawP2PQuakeEvent => {
+      const base = buildRawEvent();
+      return buildRawEvent({
+        id: `${type}-${second}`,
+        issue: { source: "気象庁", time: `2026/03/09 21:02:${second}`, type },
+        earthquake: { ...base.earthquake!, domesticTsunami }
+      });
+    };
+    const statusAfter = async (...reports: RawP2PQuakeEvent[]): Promise<string | null | undefined> => {
+      let status;
+      for (const raw of reports) {
+        status = (await merge.ingestReport(raw)).event.tsunamiStatus;
+      }
+      return status;
+    };
+
+    it("says checking until the first answer", async () => {
+      expect(await statusAfter(report("ScalePrompt", "Checking", 10), report("ScalePrompt", "Checking", 20))).toBe("Checking");
+    });
+
+    it.each(["None", "NonEffective", "Watch", "Warning"])("keeps %s when another intensity prompt follows", async (answer) => {
+      expect(
+        await statusAfter(
+          report("ScalePrompt", "Checking", 10),
+          report("Destination", answer, 20),
+          report("ScalePrompt", "Checking", 30)
+        )
+      ).toBe(answer);
+    });
+
+    it("takes an answer that arrives after a newer intensity prompt", async () => {
+      expect(await statusAfter(report("ScalePrompt", "Checking", 30), report("Destination", "NonEffective", 20))).toBe("NonEffective");
+    });
+
+    it("follows later reports that raise the status or check again", async () => {
+      const first = report("Destination", "None", 10);
+      expect(await statusAfter(first, report("DetailScale", "Warning", 20))).toBe("Warning");
+      expect(await statusAfter(report("DetailScale", "Checking", 30))).toBe("Checking");
+    });
+  });
+
   it("upgrades the same quake with authoritative details", async () => {
     const initial = await merge.ingestReport(buildRawEvent());
     const detailed = buildRawEvent({

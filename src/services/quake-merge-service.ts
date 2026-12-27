@@ -24,6 +24,11 @@ function buildFallbackEventId(draft: QuakeEventDraft): string {
   return `quake:${draft.canonicalEventId ?? draft.temporaryEventKey}`;
 }
 
+/** Intensity prompts always say "checking", so that tells nothing about the tsunami. */
+function getTsunamiAnswer({ tsunamiStatus, issueType }: Pick<QuakeEvent, "tsunamiStatus" | "issueType">): string | null {
+  return issueType === "ScalePrompt" && tsunamiStatus === "Checking" ? null : tsunamiStatus;
+}
+
 export class QuakeMergeService {
   constructor(
     private readonly events: QuakeEventRepository,
@@ -240,7 +245,8 @@ export class QuakeMergeService {
       maxIntensity: pick(existing.maxIntensity, draft.maxIntensity),
       intensities: takesIntensities ? draft.intensities : existing.intensities,
       areaIntensities: keepsAreas ? existing.areaIntensities : draft.areaIntensities,
-      tsunamiStatus: pick(existing.tsunamiStatus, draft.tsunamiStatus),
+      tsunamiStatus:
+        pick(getTsunamiAnswer(existing), getTsunamiAnswer(draft)) ?? draft.tsunamiStatus ?? existing.tsunamiStatus,
       issueType:
         getIssueRank(draft.issueType) >= getIssueRank(existing.issueType) ? draft.issueType : existing.issueType,
       status:
