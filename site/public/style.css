@@ -151,6 +151,18 @@ td{background:var(--cream);padding:11px 14px;vertical-align:top;width:30%}
 td:first-child{font-weight:700;width:42%;border-radius:6px 0 0 6px}td:last-child{border-radius:0 6px 6px 0}
 .hero .code{margin:0 0 8px;font-weight:700;font-size:24px;line-height:1}
 
+.status{--up:#2c7a55;--maintenance:#53607a;--degraded:#d99a1c;--down:var(--red);--none:#dcd9d2}
+.state{font-weight:700}.state::before{content:"";display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.45em;background:var(--soft)}
+.state.up::before,i.up{background:var(--up)}.state.degraded::before,i.degraded{background:var(--degraded)}.state.down::before,i.down{background:var(--down)}
+i.maintenance{background:var(--maintenance)}i.none{background:var(--none)}
+.overall{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;margin-top:28px}
+.overall p{margin:0}.overall .state{font-size:clamp(21px,2.4vw,28px)}.checked{font-size:15px;color:var(--soft)}
+.parts{display:grid;gap:52px;padding-top:clamp(40px,4.8vw,64px)}
+.parts section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 24px;align-items:baseline}
+.parts h2{font-size:22px}.parts .about,.uptime,.range,.legend{font-size:15px;color:var(--soft)}.uptime,.parts section .state{text-align:right}
+.days,.range{grid-column:1/-1;display:flex}.days{height:40px;gap:4px;margin-top:12px}.days i{flex:1;border-radius:2px}.range{justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px}
+
 @media(max-width:1040px){
 .top nav{display:none}.lang{margin-left:auto}
 .demo,.split,.start,.answers,.sources,.document{grid-template-columns:minmax(0,1fr)}
@@ -177,6 +189,7 @@ td,td:first-child{width:auto;padding:0}td+td::before{content:attr(data-label) "ï
 h1{font-size:8.6vw}:lang(en) h1{font-size:9vw}
 }
 @media(max-width:560px){
+.days{gap:2px}.parts .about{grid-column:1/-1}.uptime{grid-column:1/-1;text-align:left}
 label{flex-direction:column}
 body{font-size:16px}
 .message{margin-inline:-10px;padding:14px 12px;font-size:14px;grid-template-columns:minmax(0,1fr);gap:0}.avatar{display:none}

@@ -26,6 +26,17 @@ export interface Content {
   faq: { title: string; items: [string, string][] };
   caution: { title: string; text: string };
   missing: { title: string; lead: string };
+  status: {
+    title: string;
+    lead: string;
+    loading: string;
+    script: string;
+    parts: [tag: string, name: string, text: string][];
+    labels: Record<string, string>;
+    from: string;
+    today: string;
+    outside: string;
+  };
   footer: { about: string; page: string; bot: string; rules: string; status: string; report: string; sources: string; wave: string; terms: string; privacy: string; other: string; home: string; top: string };
 }
 
@@ -116,6 +127,26 @@ export const content: Record<Lang, Content> = {
     missing: {
       title: "ページが<br>見つかりません",
       lead: "アドレスが間違っているか、ページが移動した可能性があります。"
+    },
+    status: {
+      title: "稼働状況",
+      lead: "PWave が今動いているかと、過去30日の記録です。別のサーバーから1分ごとに確認しています。",
+      loading: "確認しています",
+      script: "このページの表示には JavaScript が必要です。",
+      parts: [
+        ["pwave-bot", "bot", "Discord への接続。通知とコマンドに必要です。"],
+        ["pwave-quake", "地震と津波の情報", "P2P地震情報からの受信。止まると津波は届きませんが、地震情報は気象庁から直接届きます。"],
+        ["pwave-eew", "緊急地震速報の予報", "Wolfx からの受信。止まっても、警報は P2P地震情報から届きます。"],
+        ["pwave-site", "サイト", "pwave.aki.sh"]
+      ],
+      labels: {
+        up: "正常", maintenance: "メンテナンス中", degraded: "不安定", down: "停止", unknown: "不明", none: "記録なし",
+        allup: "すべて正常に動いています", allmaintenance: "メンテナンス中です", alldegraded: "一部が不安定です", alldown: "一部が止まっています", allunknown: "一部の状態が分かりません",
+        failed: "記録を読み込めませんでした", uptime: "稼働率", checked: "% 時点"
+      },
+      from: "30日前",
+      today: "今日",
+      outside: `このサイトが開けないときは、別のサーバーにある ${link(STATUS, "status.aki.sh")} で確認できます。`
     },
     footer: {
       about: "日本の地震と津波を知らせる Discord bot。個人が作った、非公式の bot です。",
@@ -209,6 +240,26 @@ export const content: Record<Lang, Content> = {
     missing: {
       title: "Page not found",
       lead: "The address may be wrong, or the page may have moved."
+    },
+    status: {
+      title: "Status",
+      lead: "Whether PWave is working now, and its record for the past 30 days. It is checked every minute from a separate server.",
+      loading: "Checking",
+      script: "This page needs JavaScript.",
+      parts: [
+        ["pwave-bot", "Bot", "The connection to Discord, needed for alerts and commands."],
+        ["pwave-quake", "Earthquakes and tsunamis", "Data from P2PQuake. If it stops, tsunami alerts stop too, but earthquake reports still arrive directly from JMA."],
+        ["pwave-eew", "Early warning forecasts", "Data from Wolfx. If it stops, warnings still arrive through P2PQuake."],
+        ["pwave-site", "Website", "pwave.aki.sh"]
+      ],
+      labels: {
+        up: "Working", maintenance: "Maintenance", degraded: "Unstable", down: "Down", unknown: "Unknown", none: "No record",
+        allup: "Everything is working", allmaintenance: "Under maintenance", alldegraded: "Some parts are unstable", alldown: "Some parts are down", allunknown: "The state of some parts is unknown",
+        failed: "The records could not be loaded", uptime: "Uptime", checked: "As of %"
+      },
+      from: "30 days ago",
+      today: "Today",
+      outside: `If this website does not open, see ${link(STATUS, "status.aki.sh")}, which runs on a separate server.`
     },
     footer: {
       about: "Earthquakes and tsunamis in Japan, on Discord. An unofficial bot made by one person.",

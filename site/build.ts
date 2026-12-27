@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { INVITE, REPO, SITE, STATUS, content, documents, type Block, type Lang } from "./content.ts";
+import { INVITE, REPO, SITE, content, documents, type Block, type Lang } from "./content.ts";
 
 interface Stage {
   time: string;
@@ -42,10 +42,10 @@ const wavePath = wave.map(([low, high], y) => `M${low - 1} ${y}H${high + 1}`).jo
 
 const home = (lang: Lang) => (lang === "ja" ? "/" : "/en/");
 
-function page(lang: Lang, route: string, title: string, description: string, body: string, hasDemo = false): string {
+function page(lang: Lang, route: string, title: string, description: string, body: string, script = ""): string {
   const t = content[lang];
   const other: Lang = lang === "ja" ? "en" : "ja";
-  const anchor = (id: string) => (hasDemo ? `#${id}` : `${home(lang)}#${id}`);
+  const anchor = (id: string) => (script === "demo" ? `#${id}` : `${home(lang)}#${id}`);
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -63,9 +63,11 @@ function page(lang: Lang, route: string, title: string, description: string, bod
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${SITE}${home(lang)}${route}">
-<meta property="og:image" content="${SITE}/img/og.png">
+<meta property="og:locale" content="${lang === "ja" ? "ja_JP" : "en_US"}">
+<meta property="og:image" content="${SITE}/img/og-${lang}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${content[lang].title}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/icon-96.png">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
@@ -86,14 +88,14 @@ ${body}
 <div class="wrap">
 <div class="about"><a class="brand" href="${home(lang)}"><img src="/img/brand.svg" width="28" height="34" alt="">PWave</a><p>${t.footer.about}</p></div>
 <nav><h2>${t.footer.page}</h2><a href="${home(lang)}">${t.footer.home}</a>${Object.entries(t.nav).map(([id, label]) => `<a href="${anchor(id)}">${label}</a>`).join("")}</nav>
-<nav><h2>${t.footer.bot}</h2><a href="${INVITE}">${t.add}</a><a href="${STATUS}">${t.footer.status}</a><a href="${REPO}">${t.source}</a><a href="${REPO}/issues">${t.footer.report}</a></nav>
+<nav><h2>${t.footer.bot}</h2><a href="${INVITE}">${t.add}</a><a href="${home(lang)}status/">${t.footer.status}</a><a href="${REPO}">${t.source}</a><a href="${REPO}/issues">${t.footer.report}</a></nav>
 <nav><h2>${t.footer.rules}</h2><a href="${home(lang)}terms/">${t.footer.terms}</a><a href="${home(lang)}privacy/">${t.footer.privacy}</a></nav>
 <p class="credit">${t.footer.sources}: <a href="https://www.jma.go.jp/bosai/map.html#contents=earthquake_map">${lang === "ja" ? "気象庁" : "Japan Meteorological Agency"}</a>, <a href="https://www.p2pquake.net/">${lang === "ja" ? "P2P地震情報" : "P2PQuake"}</a>, <a href="https://wolfx.jp/">Wolfx Project</a><br>
 ${t.footer.wave}: <a href="https://doi.org/10.7914/SN/II">Global Seismograph Network (II)</a><br>© 2026 Aki</p>
 </div>
 </footer>
 <div class="rail"><a href="#top" aria-label="${t.footer.top}" title="${t.footer.top}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 21V4M4 12l8-8 8 8"/></svg></a></div>
-${hasDemo ? '<script src="/demo.js" defer></script>\n' : ""}</body>
+${script && `<script src="/${script}.js" defer></script>\n`}</body>
 </html>
 `;
 }
@@ -156,7 +158,7 @@ ${demo(lang)}
 <section class="wrap faq" id="faq"><h2>${t.faq.title}</h2>
 <div class="answers">${t.faq.items.map(([question, answer]) => `<div><h3>${question}</h3><p>${answer}</p></div>`).join("")}</div></section>
 <div class="caution"><section class="wrap"><div><h2>${t.caution.title}</h2><p>${t.caution.text}</p></div>${add}</section></div>`;
-  return page(lang, "", t.title, t.description, body, true);
+  return page(lang, "", t.title, t.description, body, "demo");
 }
 
 function documentPage(lang: Lang, name: "terms" | "privacy"): string {
@@ -177,11 +179,27 @@ function documentPage(lang: Lang, name: "terms" | "privacy"): string {
   return page(lang, `${name}/`, `${t.title}${lang === "ja" ? "｜" : " – "}PWave`, t.intro, body);
 }
 
+function statusPage(lang: Lang): string {
+  const { status: t } = content[lang];
+  const data = Object.entries(t.labels).map(([name, label]) => `data-${name}="${label}"`).join(" ");
+  const part = ([tag, name, text]: (typeof t.parts)[number]) =>
+    `<section data-tag="${tag}"><h2>${name}</h2><p class="state unknown">${t.loading}</p><p class="about">${text}</p><p class="uptime"></p>
+<div class="days" aria-hidden="true">${'<i class="none"></i>'.repeat(30)}</div><p class="range"><span>${t.from}</span><span>${t.today}</span></p></section>`;
+  const body = `<div class="status" ${data}>
+<div class="cream"><header class="wrap title"><h1>${t.title}</h1><p>${t.lead}</p>
+<div class="overall" role="status"><p class="state unknown">${t.loading}</p><p class="checked"></p></div><noscript><p>${t.script}</p></noscript></header></div>
+<div class="wrap parts">${t.parts.map(part).join("\n")}
+<p class="legend">${["up", "maintenance", "degraded", "down", "none"].map((name) => `<span><i class="${name}"></i>${t.labels[name]}</span>`).join("")}</p>
+<p>${t.outside}</p></div>
+</div>`;
+  return page(lang, "status/", `${t.title}${lang === "ja" ? "｜" : " – "}PWave`, t.lead, body, "status");
+}
+
 function notFound(lang: Lang): string {
   const { missing: t, footer } = content[lang];
   const title = t.title.replace("<br>", "");
   const body = `<div class="hero">
-<div><p class="code">404</p><h1>${t.title}</h1><p>${t.lead}</p><p class="actions"><a class="add" href="${home(lang)}">${footer.home}</a><a class="plain" href="${STATUS}">${footer.status}</a></p></div>
+<div><p class="code">404</p><h1>${t.title}</h1><p>${t.lead}</p><p class="actions"><a class="add" href="${home(lang)}">${footer.home}</a><a class="plain" href="${home(lang)}status/">${footer.status}</a></p></div>
 <img src="/img/japan.webp" width="1000" height="971" alt="">
 </div>`;
   return page(lang, "404.html", `${title}${lang === "ja" ? "｜" : " – "}PWave`, t.lead, body)
@@ -194,6 +212,7 @@ for (const lang of ["ja", "en"] as const) {
   const folder = lang === "ja" ? "" : "en/";
   pages.set(`${folder}index.html`, landing(lang));
   pages.set(`${folder}404.html`, notFound(lang));
+  pages.set(`${folder}status/index.html`, statusPage(lang));
   for (const name of ["terms", "privacy"] as const) {
     pages.set(`${folder}${name}/index.html`, documentPage(lang, name));
   }
