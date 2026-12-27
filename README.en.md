@@ -194,8 +194,8 @@ npm run timings # Time from announcement to post over the last 30 days
 - [Natural Earth](https://www.naturalearthdata.com/) (world map, public domain; rebuilt by `scripts/build-world-map.py`)
 - [Noto Sans JP](https://github.com/notofonts/noto-cjk) (map text, SIL Open Font License 1.1)
 
-> [!IMPORTANT]
-> Wolfx data needs no permission while the bot only serves you or your household. To offer the bot to others, read the [terms](https://wolfx.jp/en/legal/terms) and get any permission you need, or leave `WOLFX_WS_URL` empty.
+> [!NOTE]
+> The Wolfx operator confirmed in December 2026 that the way PWave uses the data, for Discord notifications and maps, needs no individual permission. Attribution is required. If you redistribute the data, for example through an API, or change how it is used, check the [terms](https://wolfx.jp/en/legal/terms).
 
 ## License
 

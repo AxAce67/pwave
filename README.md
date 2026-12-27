@@ -196,8 +196,8 @@ npm run timings # 発表から投稿までにかかった時間の集計（直�
 - [Natural Earth](https://www.naturalearthdata.com/)（世界地図。パブリックドメイン。`scripts/build-world-map.py` で作り直せます）
 - [Noto Sans JP](https://github.com/notofonts/noto-cjk)（地図の文字。SIL Open Font License 1.1）
 
-> [!IMPORTANT]
-> Wolfx のデータは、自分や家族だけで使うなら許可なしで利用できます。ほかの人に提供する bot で使う場合は、[利用規約](https://wolfx.jp/legal/terms)を確認し、必要な許可を得てください。許可がないときは `WOLFX_WS_URL` を空にしてください。
+> [!NOTE]
+> Wolfx のデータを Discord への通知と地図の表示に使う PWave の形は、個別の許諾が不要な利用に当たることを、2026 年 12 月に運営者へ確認しています。出典の表示は必要です。データを API などで再配布したり、使い方を大きく変えたりする場合は、[利用規約](https://wolfx.jp/legal/terms)を確認してください。
 
 ## ライセンス
 
