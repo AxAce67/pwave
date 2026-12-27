@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { INVITE, REPO, SITE, content, documents, type Lang } from "./content.ts";
+import { INVITE, REPO, SITE, content, documents, type Block, type Lang } from "./content.ts";
 
 interface Stage {
   time: string;
@@ -74,7 +74,7 @@ function page(lang: Lang, route: string, title: string, description: string, bod
 </head>
 <body>
 <header class="top">
-<a class="brand" href="${home(lang)}"><img src="/img/logo.png" height="34" alt="">PWave</a>
+<a class="brand" href="${home(lang)}"><img src="/img/brand.png" height="34" alt="">PWave</a>
 <nav>${Object.entries(t.nav).map(([id, label]) => `<a href="${anchor(id)}">${label}</a>`).join("")}</nav>
 <a class="lang" href="${home(other)}${route}" lang="${other}" hreflang="${other}">${t.footer.other}</a>
 </header>
@@ -82,12 +82,17 @@ function page(lang: Lang, route: string, title: string, description: string, bod
 ${body}
 </main>
 <footer>
+<img class="strip" src="/img/wave.svg" width="1400" height="80" loading="lazy" alt="">
 <div class="wrap">
-<p class="links"><a href="${home(lang)}">${t.footer.home}</a><a href="${home(lang)}terms/">${t.footer.terms}</a><a href="${home(lang)}privacy/">${t.footer.privacy}</a><a href="${REPO}">GitHub</a></p>
-<p>${t.footer.sources}: <a href="https://www.jma.go.jp/bosai/map.html#contents=earthquake_map">${lang === "ja" ? "気象庁" : "Japan Meteorological Agency"}</a>, <a href="https://www.p2pquake.net/">${lang === "ja" ? "P2P地震情報" : "P2PQuake"}</a>, <a href="https://wolfx.jp/">Wolfx Project</a><br>
-${t.footer.wave}: <a href="https://doi.org/10.7914/SN/II">Global Seismograph Network (II)</a></p>
+<div class="about"><a class="brand" href="${home(lang)}"><img src="/img/brand.png" height="34" alt="">PWave</a><p>${t.footer.about}</p></div>
+<nav><h2>${t.footer.page}</h2><a href="${home(lang)}">${t.footer.home}</a>${Object.entries(t.nav).map(([id, label]) => `<a href="${anchor(id)}">${label}</a>`).join("")}</nav>
+<nav><h2>${t.footer.bot}</h2><a href="${INVITE}">${t.add}</a><a href="${REPO}">${t.source}</a><a href="${REPO}/issues">${t.footer.report}</a></nav>
+<nav><h2>${t.footer.rules}</h2><a href="${home(lang)}terms/">${t.footer.terms}</a><a href="${home(lang)}privacy/">${t.footer.privacy}</a></nav>
+<p class="credit">${t.footer.sources}: <a href="https://www.jma.go.jp/bosai/map.html#contents=earthquake_map">${lang === "ja" ? "気象庁" : "Japan Meteorological Agency"}</a>, <a href="https://www.p2pquake.net/">${lang === "ja" ? "P2P地震情報" : "P2PQuake"}</a>, <a href="https://wolfx.jp/">Wolfx Project</a><br>
+${t.footer.wave}: <a href="https://doi.org/10.7914/SN/II">Global Seismograph Network (II)</a><br>© 2026 Aki</p>
 </div>
 </footer>
+<div class="rail"><a href="#top" aria-label="${t.footer.top}" title="${t.footer.top}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 21V4M4 12l8-8 8 8"/></svg></a></div>
 ${hasDemo ? '<script src="/demo.js" defer></script>\n' : ""}</body>
 </html>
 `;
@@ -156,14 +161,25 @@ ${demo(lang)}
 
 function documentPage(lang: Lang, name: "terms" | "privacy"): string {
   const t = documents[name][lang];
-  const items = (list: string[]) => (list.length > 1 ? `<ul>${list.map((item) => `<li>${item}</li>`).join("")}</ul>` : `<p>${list[0]}</p>`);
-  const body = `<article class="wrap document"><h1>${t.title}</h1><p class="updated"><time>${t.updated}</time></p><p>${t.intro}</p>
-${t.sections.map(([title, list]) => `<h2>${title}</h2>${items(list)}`).join("\n")}</article>`;
+  const block = (value: Block): string => {
+    if (typeof value === "string") return `<p>${value}</p>`;
+    if (Array.isArray(value)) return `<ul>${value.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+    const [head = [], ...rows] = value.table;
+    return `<table><thead><tr>${head.map((cell) => `<th scope="col">${cell}</th>`).join("")}</tr></thead><tbody>${rows
+      .map((row) => `<tr>${row.map((cell, i) => `<td data-label="${head[i]}">${cell}</td>`).join("")}</tr>`)
+      .join("")}</tbody></table>`;
+  };
+  const body = `<div class="cream"><header class="wrap title"><h1>${t.title}</h1><p>${t.intro}</p><p class="updated">${t.updated}</p></header></div>
+<div class="wrap document">
+<nav class="contents" aria-label="${t.contents}"><h2>${t.contents}</h2><ol>${t.sections.map(([title], i) => `<li><a href="#s${i + 1}">${title}</a></li>`).join("")}</ol></nav>
+<article><div class="summary"><h2>${t.summaryTitle}</h2>${block(t.summary)}</div>
+${t.sections.map(([title, blocks], i) => `<section id="s${i + 1}"><h2>${i + 1}. ${title}</h2>${blocks.map(block).join("")}</section>`).join("\n")}</article>
+</div>`;
   return page(lang, `${name}/`, `${t.title}${lang === "ja" ? "｜" : " – "}PWave`, t.intro, body);
 }
 
 function notFound(): string {
-  const body = `<article class="wrap document"><h1>ページが見つかりません</h1><p lang="en">Page not found.</p><p><a href="/">PWave</a></p></article>`;
+  const body = `<article class="wrap missing"><h1>ページが見つかりません</h1><p lang="en">Page not found.</p><p><a href="/">PWave</a></p></article>`;
   return page("ja", "", "ページが見つかりません｜PWave", "ページが見つかりません", body).replace(/<link rel="(canonical|alternate)"[^>]*>\n/g, "");
 }
 
@@ -197,6 +213,11 @@ for (const [name, html] of pages) {
   mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
   writeFileSync(path.join(out, name), versioned(html));
 }
+// The same recording as in the demo, laid out horizontally for the footer.
+writeFileSync(
+  path.join(out, "img/wave.svg"),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -104 ${wave.length} 208" preserveAspectRatio="none"><path d="${wave.map(([low, high], x) => `M${x} ${-high - 1}V${-low + 1}`).join("")}" fill="none" stroke="#f6f0e4" stroke-width="1.1"/></svg>\n`
+);
 const urls = [...pages.keys()].filter((name) => name !== "404.html").map((name) => `${SITE}/${name.replace("index.html", "")}`);
 writeFileSync(path.join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 writeFileSync(
