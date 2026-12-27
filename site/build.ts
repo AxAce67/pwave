@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { INVITE, REPO, STATUS, SITE, content, documents, type Block, type Lang } from "./content.ts";
+import { INVITE, REPO, SITE, STATUS, content, documents, type Block, type Lang } from "./content.ts";
 
 interface Stage {
   time: string;
@@ -74,7 +74,7 @@ function page(lang: Lang, route: string, title: string, description: string, bod
 </head>
 <body>
 <header class="top">
-<a class="brand" href="${home(lang)}"><img src="/img/brand.png" height="34" alt="">PWave</a>
+<a class="brand" href="${home(lang)}"><img src="/img/brand.svg" width="28" height="34" alt="">PWave</a>
 <nav>${Object.entries(t.nav).map(([id, label]) => `<a href="${anchor(id)}">${label}</a>`).join("")}</nav>
 <a class="lang" href="${home(other)}${route}" lang="${other}" hreflang="${other}">${t.footer.other}</a>
 </header>
@@ -84,7 +84,7 @@ ${body}
 <footer>
 <img class="strip" src="/img/wave.svg" width="1400" height="80" loading="lazy" alt="">
 <div class="wrap">
-<div class="about"><a class="brand" href="${home(lang)}"><img src="/img/brand.png" height="34" alt="">PWave</a><p>${t.footer.about}</p></div>
+<div class="about"><a class="brand" href="${home(lang)}"><img src="/img/brand.svg" width="28" height="34" alt="">PWave</a><p>${t.footer.about}</p></div>
 <nav><h2>${t.footer.page}</h2><a href="${home(lang)}">${t.footer.home}</a>${Object.entries(t.nav).map(([id, label]) => `<a href="${anchor(id)}">${label}</a>`).join("")}</nav>
 <nav><h2>${t.footer.bot}</h2><a href="${INVITE}">${t.add}</a><a href="${STATUS}">${t.footer.status}</a><a href="${REPO}">${t.source}</a><a href="${REPO}/issues">${t.footer.report}</a></nav>
 <nav><h2>${t.footer.rules}</h2><a href="${home(lang)}terms/">${t.footer.terms}</a><a href="${home(lang)}privacy/">${t.footer.privacy}</a></nav>
@@ -192,15 +192,16 @@ for (const lang of ["ja", "en"] as const) {
   }
 }
 
-// The web fonts hold only the characters listed in fonts/chars.txt.
+// The web fonts hold only the characters listed in chars.txt. See scripts/build-site-fonts.sh.
+const ascii = Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + index));
+const used = [...new Set([...ascii, ...[...pages.values()].join("")])].filter((char) => char >= " ").sort();
+if (process.argv.includes("--chars")) {
+  writeFileSync(path.join(root, "chars.txt"), used.join(""));
+}
 const known = new Set(readFileSync(path.join(root, "chars.txt"), "utf8"));
-const missing = [...new Set([...pages.values()].join(""))].filter((char) => !known.has(char) && char > " ").sort();
+const missing = used.filter((char) => !known.has(char));
 if (missing.length > 0) {
-  if (process.argv.includes("--chars")) {
-    writeFileSync(path.join(root, "chars.txt"), [...new Set([...known, ...missing])].sort().join(""));
-  } else {
-    throw new Error(`Rebuild the fonts, these characters are missing: ${missing.join("")}`);
-  }
+  throw new Error(`Run scripts/build-site-fonts.sh, these characters are missing: ${missing.join("")}`);
 }
 
 rmSync(out, { recursive: true, force: true });

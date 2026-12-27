@@ -198,6 +198,7 @@ npm run timings # 発表から投稿までにかかった時間の集計（直�
 - [気象庁 予報区等GISデータ](https://www.data.jma.go.jp/developer/gis.html)・[震度観測点一覧](https://www.data.jma.go.jp/eqev/data/intens-st/)（加工して `assets/` に収録。`scripts/build-map-assets.py` で作り直せます）
 - [Natural Earth](https://www.naturalearthdata.com/)（世界地図。パブリックドメイン。`scripts/build-world-map.py` で作り直せます）
 - [Noto Sans JP](https://github.com/notofonts/noto-cjk)（地図の文字。SIL Open Font License 1.1）
+- [BIZ UDPゴシック](https://github.com/googlefonts/morisawa-biz-ud-gothic)（紹介サイトの文字。SIL Open Font License 1.1。`scripts/build-site-fonts.sh` で作り直せます）
 - [Global Seismograph Network（IU）](https://doi.org/10.7914/SN/IU)（バナーの波形。2026 年 12 月 18 日の北海道東方沖の地震を、長野県の松代の観測点 MAJO が記録したもの）
 
 > [!NOTE]
@@ -205,4 +206,4 @@ npm run timings # 発表から投稿までにかかった時間の集計（直�
 
 ## ライセンス
 
-コードは [MIT](LICENSE) です。`assets/` の地図と観測点のデータは気象庁のものを加工しており、フォントは [SIL Open Font License 1.1](assets/fonts/OFL.txt) に従います。
+コードは [MIT](LICENSE) です。`assets/` の地図と観測点のデータは気象庁のものを加工しており、フォントは SIL Open Font License 1.1（[Noto Sans JP](assets/fonts/OFL.txt)、[BIZ UDPゴシック](site/public/fonts/OFL.txt)）に従います。

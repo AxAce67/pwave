@@ -196,6 +196,7 @@ npm run timings # Time from announcement to post over the last 30 days
 - [JMA GIS data](https://www.data.jma.go.jp/developer/gis.html) and [intensity stations](https://www.data.jma.go.jp/eqev/data/intens-st/) (processed into `assets/`; rebuild with `scripts/build-map-assets.py`)
 - [Natural Earth](https://www.naturalearthdata.com/) (world map, public domain; rebuilt by `scripts/build-world-map.py`)
 - [Noto Sans JP](https://github.com/notofonts/noto-cjk) (map text, SIL Open Font License 1.1)
+- [BIZ UDPGothic](https://github.com/googlefonts/morisawa-biz-ud-gothic) (website text, SIL Open Font License 1.1, rebuilt with `scripts/build-site-fonts.sh`)
 - [Global Seismograph Network (IU)](https://doi.org/10.7914/SN/IU) (banner waveform: the earthquake off the east coast of Hokkaido on December 18, 2026, recorded at station MAJO in Matsushiro, Nagano)
 
 > [!NOTE]
@@ -203,4 +204,4 @@ npm run timings # Time from announcement to post over the last 30 days
 
 ## License
 
-The code is under the [MIT License](LICENSE). The map and station data in `assets/` are processed from JMA data, and the fonts are under the [SIL Open Font License 1.1](assets/fonts/OFL.txt).
+The code is under the [MIT License](LICENSE). The map and station data in `assets/` are processed from JMA data, and the fonts are under the SIL Open Font License 1.1 ([Noto Sans JP](assets/fonts/OFL.txt), [BIZ UDPGothic](site/public/fonts/OFL.txt)).
