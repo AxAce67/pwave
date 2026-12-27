@@ -126,24 +126,29 @@ ${stages.map(message).join("\n")}
 function landing(lang: Lang): string {
   const t = content[lang];
   const add = `<a class="add" href="${INVITE}">${t.add}</a>`;
-  const map = (name: string, caption: string) =>
-    `<figure><img src="/img/${name}-${lang}.webp" width="1200" height="675" loading="lazy" alt=""><figcaption>${caption}</figcaption></figure>`;
+  const kind = ([image, name, text, source]: (typeof t.alerts.kinds)[number]) =>
+    `<div><img src="/img/${image}-${lang}.webp" width="1200" height="675" loading="lazy" alt=""><h3>${name}</h3><p>${text}</p><p class="from">${t.alerts.from}: ${source}</p></div>`;
   const body = `<div class="hero">
-<h1>${t.h1}</h1><p>${t.lead}</p><p class="actions">${add}<a class="plain" href="${REPO}">${t.source}</a></p>
+<div><h1>${t.h1}</h1><p>${t.lead}</p><p class="actions">${add}<a class="plain" href="${REPO}">${t.source}</a></p></div>
+<img src="/img/japan.webp" width="1000" height="971" alt="">
 </div>
 ${demo(lang)}
 <section class="wrap" id="alerts"><h2>${t.alerts.title}</h2><p class="lead">${t.alerts.lead}</p>
-<div class="maps">${map("forecast", t.alerts.forecast)}${map("tsunami", t.alerts.tsunami)}</div>
-<dl class="rows">${t.alerts.rows.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl></section>
+<div class="kinds">${t.alerts.kinds.map(kind).join("\n")}</div></section>
+<div class="cream" id="speed"><section class="wrap"><h2>${t.speed.title}</h2><p class="lead">${t.speed.lead}</p>
+<ol class="scale">${t.speed.marks.map(([seconds, label]) => `<li><b>${seconds}<small>${t.speed.unit}</small></b>${label}</li>`).join("")}</ol>
+<p class="lead small">${t.speed.note}</p>
+<h3 class="sub">${t.speed.sourcesTitle}</h3>
+<div class="sources">${t.speed.sources.map(([name, text]) => `<div><h4>${name}</h4><p>${text}</p></div>`).join("")}</div></section></div>
 <div class="navy" id="settings"><section class="wrap split"><div><h2>${t.settings.title}</h2><p class="lead">${t.settings.lead}</p>
 <dl class="points">${t.settings.points.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl></div>
 <img src="/img/settings.webp" width="1176" height="1012" loading="lazy" alt="${t.settings.alt}"></section></div>
-<section class="wrap start" id="start"><h2>${t.start.title}</h2>
-<div><ol class="steps">${t.start.steps.map(([name, text]) => `<li><h3>${name}</h3><p>${text}</p></li>`).join("")}</ol>
-<h3 class="sub">${t.start.commandsTitle}</h3>
+<section class="wrap start" id="start"><div><h2>${t.start.title}</h2>
+<ol class="steps">${t.start.steps.map(([name, text]) => `<li><h3>${name}</h3><p>${text}</p></li>`).join("")}</ol></div>
+<div class="palette"><h3>${t.start.commandsTitle}</h3>
 <dl class="commands">${t.start.commands.map(([name, text]) => `<div><dt><code>${name}</code></dt><dd>${text}</dd></div>`).join("")}</dl></div></section>
 <section class="wrap faq" id="faq"><h2>${t.faq.title}</h2>
-<div>${t.faq.items.map(([question, answer]) => `<details><summary>${question}</summary><p>${answer}</p></details>`).join("")}</div></section>
+<div class="answers">${t.faq.items.map(([question, answer]) => `<div><h3>${question}</h3><p>${answer}</p></div>`).join("")}</div></section>
 <div class="caution"><section class="wrap"><div><h2>${t.caution.title}</h2><p>${t.caution.text}</p></div>${add}</section></div>`;
   return page(lang, "", t.title, t.description, body, true);
 }

@@ -16,9 +16,10 @@ export interface Content {
   lead: string;
   add: string;
   source: string;
-  nav: { alerts: string; settings: string; start: string; faq: string };
+  nav: { alerts: string; speed: string; settings: string; start: string; faq: string };
   demo: { label: string; note: string; stages: string[]; app: string; edited: string; wave: string };
-  alerts: { title: string; lead: string; forecast: string; tsunami: string; rows: [string, string][] };
+  alerts: { title: string; lead: string; from: string; kinds: [image: string, name: string, text: string, source: string][] };
+  speed: { title: string; lead: string; marks: [seconds: string, label: string][]; unit: string; note: string; sourcesTitle: string; sources: [string, string][] };
   settings: { title: string; lead: string; alt: string; points: [string, string][] };
   start: { title: string; steps: [string, string][]; commandsTitle: string; commands: [string, string][] };
   faq: { title: string; items: [string, string][] };
@@ -34,7 +35,7 @@ export const content: Record<Lang, Content> = {
     lead: "PWave は、日本の地震と津波を地図付きで知らせる Discord bot です。速報から各地の震度まで、続報が届くたびに同じメッセージを更新します。",
     add: "Discord に追加",
     source: "ソースコード",
-    nav: { alerts: "届く情報", settings: "設定", start: "はじめ方", faq: "よくある質問" },
+    nav: { alerts: "届く情報", speed: "速さと情報源", settings: "設定", start: "はじめ方", faq: "よくある質問" },
     demo: {
       label: "続報でメッセージが変わる様子",
       note: "2026年12月18日の北海道東方沖の地震（M7.2）の発表を、PWave に通して再現した表示です。",
@@ -45,15 +46,27 @@ export const content: Record<Lang, Content> = {
     },
     alerts: {
       title: "届く情報",
-      lead: "どの情報にも、場所がひと目で分かる地図が付きます。下は過去の発表から作った例です。",
-      forecast: "緊急地震速報（予報）。推定された震源を示します",
-      tsunami: "津波の警報と注意報。対象の海岸を色で示します",
-      rows: [
-        ["揺れの検知", "P2P地震情報の利用者から「揺れた」という報告が集まったとき。未確認の情報なので、誤検知もあります。"],
-        ["緊急地震速報", "気象庁が警報や予報を出したとき。警報には、強い揺れが予想される地域と、身を守る行動を載せます。"],
-        ["地震情報", "気象庁が震度や震源を発表したとき。最大震度、規模、深さ、津波の有無が分かります。"],
-        ["津波", "大津波警報、津波警報、津波注意報が出たとき。解除されるまで更新します。"],
-        ["海外の地震", "気象庁が海外の大きな地震や噴火を発表したとき。"]
+      lead: "どの情報にも、場所がひと目で分かる地図が付きます。下は、過去に実際に届いた情報から作った例です。",
+      from: "情報源",
+      kinds: [
+        ["forecast", "緊急地震速報", "気象庁が警報や予報を出したときに届きます。警報には、強い揺れが予想される地域と、身を守る行動を載せます。", "気象庁（Wolfx、P2P地震情報 経由）"],
+        ["stage4", "地震情報", "気象庁が震度や震源を発表したときに届きます。最大震度、規模、深さ、津波の有無が分かります。", "気象庁（P2P地震情報 経由と、直接の確認）"],
+        ["tsunami", "津波", "大津波警報、津波警報、津波注意報が出たときに届きます。解除されるまで更新します。", "気象庁（P2P地震情報 経由）"],
+        ["shaking", "揺れの検知", "「揺れた」という報告が集まったときに届きます。未確認の情報なので、誤検知もあります。", "P2P地震情報の利用者"],
+        ["overseas", "海外の地震", "気象庁が海外の大きな地震や噴火を発表したときに届きます。", "気象庁（P2P地震情報 経由と、直接の確認）"]
+      ]
+    },
+    speed: {
+      title: "気象庁の発表から、約2秒で投稿",
+      lead: "地震情報が発表されてから、Discord に投稿するまでの実測です。",
+      marks: [["0", "気象庁が発表"], ["1.5", "受信"], ["1.9", "Discord に投稿"], ["2.8", "地図を追加"]],
+      unit: "秒",
+      note: "2026年12月27日に届いた地震情報5件の中央値です。投稿までの時間は、いちばん速いもので1.4秒、遅いもので2.6秒でした。参加サーバーの数や通信の状況によって変わります。緊急地震速報と津波は、まだ記録がないので含めていません。",
+      sourcesTitle: "情報源",
+      sources: [
+        [link("https://www.jma.go.jp/bosai/map.html#contents=earthquake_map", "気象庁"), "地震情報、津波、緊急地震速報の発表元です。PWave は気象庁のデータも1分ごとに直接確認するので、P2P地震情報が止まっても地震情報は続きます。"],
+        [link("https://www.p2pquake.net/", "P2P地震情報"), "気象庁の発表と、利用者から集まった揺れの報告を中継しています。常につないでおき、届いたらすぐ通知します。"],
+        [link("https://wolfx.jp/", "Wolfx Project"), "気象庁の緊急地震速報を中継しています。PWave が予報を受け取るのは、ここからだけです。"]
       ]
     },
     settings: {
@@ -87,11 +100,11 @@ export const content: Record<Lang, Content> = {
       title: "よくある質問",
       items: [
         ["料金はかかりますか？", "無料です。有料の機能もありません。"],
+        ["自分のサーバーで動かせますか？", `動かせます。ソースコードは MIT ライセンスで公開しています。手順は ${link(REPO + "#自分で動かす", "README")} にあります。`],
         ["揺れる前に届きますか？", "約束はできません。緊急地震速報は、震源に近い場所では揺れに間に合わないことがあります。Discord を通すぶん、遅れることもあります。スマートフォンの緊急速報は、必ずオンのままにしてください。"],
-        ["チャンネルが通知で埋まりませんか？", "1つの地震につき1通で、続報は同じメッセージを更新します。見逃すと困る警報や取り消しなどは、そのメッセージへの返信でも知らせます。"],
         ["どんな権限が必要ですか？", "「チャンネルを見る」「メッセージを送信」「埋め込みリンク」「ファイルを添付」「メッセージ履歴を読む」の5つです。管理者権限は使いません。サーバーの会話の内容は受け取りません。"],
-        ["通知が届かなくなったら？", "権限の変更などで送れなくなったときは、サーバーの所有者に DM で一度だけ知らせます。直したあと、<code>/quake test</code> で確かめてください。"],
-        ["自分のサーバーで動かせますか？", `動かせます。ソースコードは MIT ライセンスで公開しています。手順は ${link(REPO + "#自分で動かす", "README")} にあります。`]
+        ["チャンネルが通知で埋まりませんか？", "1つの地震につき1通で、続報は同じメッセージを更新します。見逃すと困る警報や取り消しなどは、そのメッセージへの返信でも知らせます。"],
+        ["通知が届かなくなったら？", "権限の変更などで送れなくなったときは、サーバーの所有者に DM で一度だけ知らせます。直したあと、<code>/quake test</code> で確かめてください。"]
       ]
     },
     caution: {
@@ -107,7 +120,7 @@ export const content: Record<Lang, Content> = {
     lead: "PWave is a Discord bot for earthquakes and tsunamis in Japan. It posts a map with the first alert, then edits the same message until the full intensity report is in.",
     add: "Add to Discord",
     source: "Source code",
-    nav: { alerts: "Alerts", settings: "Settings", start: "Get started", faq: "FAQ" },
+    nav: { alerts: "Alerts", speed: "Speed and sources", settings: "Settings", start: "Get started", faq: "FAQ" },
     demo: {
       label: "How the message changes as reports arrive",
       note: "Reports for the M7.2 earthquake off eastern Hokkaido on 18 December 2026, replayed through PWave.",
@@ -118,15 +131,27 @@ export const content: Record<Lang, Content> = {
     },
     alerts: {
       title: "What you receive",
-      lead: "Every alert comes with a map that shows where it is. These examples are made from past announcements.",
-      forecast: "Early warning forecast, with the estimated origin",
-      tsunami: "Tsunami warnings and advisories, with the affected coasts in colour",
-      rows: [
-        ["Shaking", "When P2PQuake users report that they felt something. Unconfirmed, so false alarms happen."],
-        ["Early warnings", "When the Japan Meteorological Agency (JMA) issues a warning or forecast. Warnings list the areas where strong shaking is expected and what to do."],
-        ["Earthquake reports", "When JMA announces intensities or the origin. Includes maximum intensity, magnitude, depth and tsunami risk."],
-        ["Tsunami", "When a major warning, warning or advisory is issued. Updated until it is lifted."],
-        ["Overseas", "When JMA reports a large earthquake or eruption outside Japan."]
+      lead: "Every alert comes with a map that shows where it is. These examples are made from real past reports.",
+      from: "Source",
+      kinds: [
+        ["forecast", "Early warnings", "Sent when the Japan Meteorological Agency (JMA) issues a warning or forecast. Warnings list the areas where strong shaking is expected and what to do.", "JMA, via Wolfx and P2PQuake"],
+        ["stage4", "Earthquake reports", "Sent when JMA announces intensities or the origin. Includes maximum intensity, magnitude, depth and tsunami risk.", "JMA, via P2PQuake and checked directly"],
+        ["tsunami", "Tsunami", "Sent when a major warning, warning or advisory is issued. Updated until it is lifted.", "JMA, via P2PQuake"],
+        ["shaking", "Shaking", "Sent when many people report that they felt something. Unconfirmed, so false alarms happen.", "P2PQuake users"],
+        ["overseas", "Overseas", "Sent when JMA reports a large earthquake or eruption outside Japan.", "JMA, via P2PQuake and checked directly"]
+      ]
+    },
+    speed: {
+      title: "Posted about 2 seconds after JMA",
+      lead: "Measured from the moment an earthquake report is announced to the moment it is on Discord.",
+      marks: [["0", "JMA announces"], ["1.5", "Received"], ["1.9", "Posted"], ["2.8", "Map added"]],
+      unit: "s",
+      note: "Medians for the five earthquake reports received on 27 December 2026. The fastest was posted in 1.4 seconds and the slowest in 2.6. Times vary with the number of servers and network conditions. Early warnings and tsunamis are not included, because there are no measurements yet.",
+      sourcesTitle: "Sources",
+      sources: [
+        [link("https://www.jma.go.jp/bosai/map.html#contents=earthquake_map", "Japan Meteorological Agency"), "Issues the earthquake reports, tsunami warnings and early warnings. PWave also checks JMA directly every minute, so earthquake reports continue if P2PQuake goes down."],
+        [link("https://www.p2pquake.net/", "P2PQuake"), "Relays JMA announcements and collects reports of shaking from its users. PWave stays connected and posts as soon as something arrives."],
+        [link("https://wolfx.jp/", "Wolfx Project"), "Relays JMA early warnings. It is the only source PWave has for forecasts."]
       ]
     },
     settings: {
@@ -160,11 +185,11 @@ export const content: Record<Lang, Content> = {
       title: "FAQ",
       items: [
         ["Does it cost anything?", "No. It is free, and there are no paid features."],
+        ["Can I host it myself?", `Yes. The source code is available under the MIT License, with instructions in the ${link(REPO + "/blob/main/README.en.md", "README")}.`],
         ["Will alerts arrive before the shaking?", "That can't be promised. Close to the origin, an early warning may come after the shaking starts, and going through Discord can add delay. Keep the emergency alerts on your phone turned on."],
-        ["Will it flood my channel?", "No. Each quake gets one message, and later reports edit it. Changes you shouldn't miss, such as a warning or a cancellation, are also sent as a reply."],
         ["Which permissions does it need?", "Five: View Channels, Send Messages, Embed Links, Attach Files and Read Message History. It does not use Administrator, and it does not receive what people write in your server."],
-        ["What if alerts stop arriving?", "If PWave can no longer post, for example after a permission change, it sends the server owner one DM. After fixing it, run <code>/quake test</code>."],
-        ["Can I host it myself?", `Yes. The source code is available under the MIT License, with instructions in the ${link(REPO + "/blob/main/README.en.md", "README")}.`]
+        ["Will it flood my channel?", "No. Each quake gets one message, and later reports edit it. Changes you shouldn't miss, such as a warning or a cancellation, are also sent as a reply."],
+        ["What if alerts stop arriving?", "If PWave can no longer post, for example after a permission change, it sends the server owner one DM. After fixing it, run <code>/quake test</code>."]
       ]
     },
     caution: {
