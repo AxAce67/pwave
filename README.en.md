@@ -16,7 +16,7 @@ A Discord bot that reports earthquakes and tsunamis in Japan, with maps. It post
 ## Features
 
 - **Does not wait for the intensity report:** posts detected shaking and Earthquake Early Warnings before intensities are announced
-- **Keeps the channel quiet:** updates one message from the first report to the final details, and replies to it for warnings and cancellations
+- **Keeps the channel quiet:** updates one message from the first report to the final details, and replies to it for warnings, cancellations and earthquakes that turn out to be intensity 4 or higher
 - **Maps you can read at a glance:** redraws intensities, hypocenters, warning areas and tsunami coasts with every report
 - **Covers tsunamis:** follows Major Tsunami Warnings, Tsunami Warnings and Advisories until they are lifted
 - **Only what you need:** filters by intensity and prefecture, and can mention a role for strong earthquakes
@@ -93,6 +93,13 @@ Shaking alerts are sent before any intensity is known, so the minimum intensity 
 JMA also issues these for weaker earthquakes that do not reach the alert level. They arrive before the intensity reports, but they are estimates that may change or be cancelled. Small earthquakes often have none, and a forecast can arrive after the shaking.
 
 They are sent when the minimum intensity is "All earthquakes" and no prefectures are chosen. You can turn them off under "More settings" in `/quake settings`.
+
+</details>
+
+<details>
+<summary><b>When an earthquake turns out to be strong</b></summary>
+
+Editing a message makes no sound. If an earthquake was first posted as detected shaking or a forecast and turns out to be intensity 4 or higher, the bot also sends one reply. If the minimum intensity is above 4, it replies when that intensity is reached. It does not reply again if a warning or a mention already did.
 
 </details>
 

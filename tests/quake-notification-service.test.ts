@@ -232,6 +232,55 @@ describe("QuakeNotificationService", () => {
     expect(channels.a!.messages.edit).toHaveBeenCalledTimes(3);
   });
 
+  describe("a quake first posted without an intensity", () => {
+    const early = { status: "forecast" as const, maxIntensity: null };
+    const known = (maxIntensity: number, intensities: Record<string, number> = {}) =>
+      quakeEvent({ status: "detailed", maxIntensity, intensities, updatedAt: 2 + maxIntensity });
+    const replies = () =>
+      (channels.a!.send.mock.calls as unknown as [{ content: string; reply?: unknown }][])
+        .map(([message]) => message)
+        .filter(({ reply }) => reply);
+
+    it("replies once when it turns out to be strong", async () => {
+      await notify(quakeEvent(early));
+      await notify(known(30));
+      expect(replies()).toHaveLength(0);
+      await notify(known(40));
+      await notify(known(45));
+      expect(replies().map(({ content }) => content)).toEqual([expect.stringContaining("震度4")]);
+      expect(channels.a!.messages.edit).toHaveBeenCalledTimes(3);
+    });
+
+    it("does the same after detected shaking, by the server's threshold and regions", async () => {
+      await settings.save({ ...(await settings.load("guild-a")), thresholdIntensity: 45, regions: ["東京"] });
+      await notify(quakeEvent({ status: "suspected", maxIntensity: null, feltAreas: ["東京"] }));
+      await notify(known(50, { 神奈川: 50, 東京: 40 }));
+      expect(replies()).toHaveLength(0);
+      await notify({ ...known(50, { 神奈川: 50, 東京: 45 }), updatedAt: 99 });
+      expect(replies()).toHaveLength(1);
+    });
+
+    it("stays quiet when the first message already had the intensity", async () => {
+      await notify(known(30));
+      await notify(known(45));
+      expect(replies()).toHaveLength(0);
+    });
+
+    it("does not add to a warning or a role mention", async () => {
+      await notify(quakeEvent(early));
+      await notify(quakeEvent({ status: "warning", maxIntensity: null, eew }));
+      await notify(quakeEvent({ status: "detailed", maxIntensity: 50, eew, updatedAt: 9 }));
+      expect(replies()).toHaveLength(1);
+
+      await settings.save({ ...(await settings.load("guild-a")), mentionRoleId: "1", mentionThreshold: 30 });
+      channels.a!.send.mockClear();
+      await notify(quakeEvent({ ...early, id: "second" }));
+      await notify({ ...known(30), id: "second" });
+      await notify({ ...known(45), id: "second" });
+      expect(replies()).toHaveLength(1);
+    });
+  });
+
   it("does not repeat the warning reply when the following edit fails", async () => {
     await notify(quakeEvent({ status: "suspected" }));
     channels.a!.messages.edit.mockRejectedValueOnce(new Error("timeout"));

@@ -56,7 +56,7 @@ function planReply(notice: Notice, settings: GuildQuakeSettings, record: Notific
     return { ...alert, mentions: mentionText !== null && alert.state !== "cancelled" };
   }
   return mentionText !== null && !record.mentioned
-    ? { state: record.alertState, message: mentionText, mentions: true }
+    ? { state: record.alertState === "early" ? "none" : record.alertState, message: mentionText, mentions: true }
     : null;
 }
 

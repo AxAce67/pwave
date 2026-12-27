@@ -7,7 +7,8 @@ type QuakeEventStatus =
   | "detected"
   | "detailed"
   | "final";
-export type AlertState = "none" | "watch" | "warning" | "major" | "cancelled";
+/** "early" marks a message posted before any intensity was known. */
+export type AlertState = "none" | "early" | "watch" | "warning" | "major" | "cancelled";
 export type Language = "ja" | "en";
 export type QuakeSourceName = "p2pquake" | "jma" | "yahoo" | "wolfx";
 

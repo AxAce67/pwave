@@ -11,6 +11,8 @@ import { canDrawQuakeMap } from "../ui/quake-map.js";
 import { getTexts } from "../ui/texts/index.js";
 import { buildTsunamiMessage } from "../ui/tsunami-message.js";
 
+const STRONG_INTENSITY = 40;
+
 interface Alert {
   state: AlertState;
   message: string;
@@ -102,16 +104,22 @@ export function createQuakeNotice(event: QuakeEvent, render: DrawMap): Notice {
       const intensity = getIntensityIn(event, regions);
       return intensity >= thresholdIntensity && (regions.length === 0 || intensity > 0);
     },
-    nextAlert: (current, { language }) => {
+    nextAlert: (current, { language, regions, thresholdIntensity }) => {
       const texts = getTexts(language);
-      if (isWarned && current === "none") {
+      if (isWarned && (current === "none" || current === "early")) {
         return { state: "warning", message: texts.warning.alert };
+      }
+      if (current === "early" && getIntensityIn(event, regions) >= Math.max(thresholdIntensity, STRONG_INTENSITY)) {
+        return { state: "none", message: `**${formatQuakeTitle(texts, event)}**` };
       }
       return event.eew?.cancelled && current === "warning"
         ? { state: "cancelled", message: texts.warningCancelled.alert }
         : null;
     },
-    settledState: (current) => (isWarned ? "warning" : current),
+    settledState: (current) => {
+      const isEarly = event.status === "suspected" || event.status === "forecast";
+      return isWarned ? "warning" : isEarly && current === "none" ? "early" : current;
+    },
     mentionText: ({ regions, mentionThreshold, language }) => {
       if (getIntensityIn(event, regions) < mentionThreshold) {
         return null;
@@ -150,7 +158,7 @@ export function createTsunamiNotice(tsunami: TsunamiEvent, render: DrawMap): Not
           ? null
           : { state: "cancelled", message: getTexts(settings.language).tsunami.lifted.alert };
       }
-      const currentRank = current === "none" || current === "cancelled" ? 0 : getGradeRank(current);
+      const currentRank = current === "none" || current === "early" || current === "cancelled" ? 0 : getGradeRank(current);
       return getGradeRank(getHighestGrade(areasFor(settings))) > currentRank
         ? { state: settledState(settings), message: describeRaise(settings) }
         : null;
