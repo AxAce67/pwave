@@ -1,4 +1,4 @@
-import { Client, GatewayIntentBits } from "discord.js";
+import { ActivityType, Client, GatewayIntentBits } from "discord.js";
 import { loadConfig, type AppConfig } from "../config/env.js";
 import { createDatabase, type SqliteDatabase } from "../storage/database.js";
 import {
@@ -48,7 +48,8 @@ export async function createAppContainer(): Promise<AppContainer> {
   const database = await createDatabase(config.DATABASE_URL);
 
   const client = new Client({
-    intents: [GatewayIntentBits.Guilds]
+    intents: [GatewayIntentBits.Guilds],
+    presence: { activities: [{ type: ActivityType.Custom, name: "help", state: "/quake help" }] }
   });
 
   const settings = new GuildSettingsRepository(database);
