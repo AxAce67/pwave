@@ -16,7 +16,7 @@ import { DeliveryFailureReporter } from "./delivery-failure-reporter.js";
 import { TimingRecorder, type Arrival, type DeliveryTiming } from "./delivery-timing.js";
 import { createQuakeNotice, createTsunamiNotice, type Notice } from "./notices.js";
 
-const DELIVERY_CONCURRENCY = 20;
+const DELIVERY_CONCURRENCY = 40;
 /** Updates wait briefly so that text and map change together. */
 const MAP_WAIT_MS = 1500;
 const PRIORITY = { update: 0, first: 1, alert: 2 } as const;
