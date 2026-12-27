@@ -2,7 +2,7 @@
 
 # PWave
 
-日本語 | [English](README.en.md) | [紹介サイト](https://pwave.aki.sh/)
+日本語 | [English](README.en.md) | [紹介サイト](https://pwave.aki.sh/) | [稼働状況](https://status.aki.sh/pwave)
 
 [![CI](https://github.com/AxAce67/pwave/actions/workflows/ci.yml/badge.svg)](https://github.com/AxAce67/pwave/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-5FA04E?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![discord.js 14](https://img.shields.io/badge/discord.js-14-5865F2?logo=discord&logoColor=white)
 

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { INVITE, REPO, SITE, content, documents, type Block, type Lang } from "./content.ts";
+import { INVITE, REPO, STATUS, SITE, content, documents, type Block, type Lang } from "./content.ts";
 
 interface Stage {
   time: string;
@@ -86,7 +86,7 @@ ${body}
 <div class="wrap">
 <div class="about"><a class="brand" href="${home(lang)}"><img src="/img/brand.png" height="34" alt="">PWave</a><p>${t.footer.about}</p></div>
 <nav><h2>${t.footer.page}</h2><a href="${home(lang)}">${t.footer.home}</a>${Object.entries(t.nav).map(([id, label]) => `<a href="${anchor(id)}">${label}</a>`).join("")}</nav>
-<nav><h2>${t.footer.bot}</h2><a href="${INVITE}">${t.add}</a><a href="${REPO}">${t.source}</a><a href="${REPO}/issues">${t.footer.report}</a></nav>
+<nav><h2>${t.footer.bot}</h2><a href="${INVITE}">${t.add}</a><a href="${STATUS}">${t.footer.status}</a><a href="${REPO}">${t.source}</a><a href="${REPO}/issues">${t.footer.report}</a></nav>
 <nav><h2>${t.footer.rules}</h2><a href="${home(lang)}terms/">${t.footer.terms}</a><a href="${home(lang)}privacy/">${t.footer.privacy}</a></nav>
 <p class="credit">${t.footer.sources}: <a href="https://www.jma.go.jp/bosai/map.html#contents=earthquake_map">${lang === "ja" ? "気象庁" : "Japan Meteorological Agency"}</a>, <a href="https://www.p2pquake.net/">${lang === "ja" ? "P2P地震情報" : "P2PQuake"}</a>, <a href="https://wolfx.jp/">Wolfx Project</a><br>
 ${t.footer.wave}: <a href="https://doi.org/10.7914/SN/II">Global Seismograph Network (II)</a><br>© 2026 Aki</p>

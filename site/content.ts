@@ -4,6 +4,7 @@ const PERMISSIONS = "117760";
 export const SITE = "https://pwave.aki.sh";
 export const INVITE = `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&scope=bot+applications.commands&permissions=${PERMISSIONS}`;
 export const REPO = "https://github.com/AxAce67/pwave";
+export const STATUS = "https://status.aki.sh/pwave";
 
 export type Lang = "ja" | "en";
 
@@ -24,7 +25,7 @@ export interface Content {
   start: { title: string; steps: [string, string][]; commandsTitle: string; commands: [string, string][] };
   faq: { title: string; items: [string, string][] };
   caution: { title: string; text: string };
-  footer: { about: string; page: string; bot: string; rules: string; report: string; sources: string; wave: string; terms: string; privacy: string; other: string; home: string; top: string };
+  footer: { about: string; page: string; bot: string; rules: string; status: string; report: string; sources: string; wave: string; terms: string; privacy: string; other: string; home: string; top: string };
 }
 
 export const content: Record<Lang, Content> = {
@@ -113,7 +114,7 @@ export const content: Record<Lang, Content> = {
     },
     footer: {
       about: "日本の地震と津波を知らせる Discord bot。個人が作った、非公式の bot です。",
-      page: "このサイト", bot: "PWave", rules: "決まり", report: "質問・不具合の連絡",
+      page: "このサイト", bot: "PWave", rules: "決まり", status: "稼働状況", report: "質問・不具合の連絡",
       sources: "情報源", wave: "波形", terms: "利用規約", privacy: "プライバシーポリシー", other: "English", home: "トップページ", top: "ページの先頭に戻る"
     }
   },
@@ -202,7 +203,7 @@ export const content: Record<Lang, Content> = {
     },
     footer: {
       about: "Earthquakes and tsunamis in Japan, on Discord. An unofficial bot made by one person.",
-      page: "This site", bot: "PWave", rules: "Policies", report: "Questions and bug reports",
+      page: "This site", bot: "PWave", rules: "Policies", status: "Status", report: "Questions and bug reports",
       sources: "Data", wave: "Waveform", terms: "Terms of Service", privacy: "Privacy Policy", other: "日本語", home: "Home", top: "Back to top"
     }
   }
