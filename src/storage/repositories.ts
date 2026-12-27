@@ -45,7 +45,6 @@ function mapSettings(row: Record<string, unknown>): GuildQuakeSettings {
     mentionThreshold: Number(row.mention_threshold),
     language: row.language === "en" ? "en" : "ja",
     deliveryFailedAt: toNullableNumber(row.delivery_failed_at),
-    imageMode: "yahoo_best_effort",
     updatedAt: Number(row.updated_at)
   };
 }
@@ -89,9 +88,6 @@ function mapNotification(row: Record<string, unknown>): NotificationRecord {
     channelId: String(row.channel_id),
     messageId: String(row.message_id),
     lastRenderHash: String(row.last_render_hash),
-    imageUrl: toNullableString(row.image_url),
-    sourceUrl: toNullableString(row.source_url),
-    imageStatus: String(row.image_status) as NotificationRecord["imageStatus"],
     alertState: String(row.alert_state) as NotificationRecord["alertState"],
     mentioned: Number(row.mentioned) === 1,
     updatedAt: Number(row.updated_at)
@@ -146,9 +142,8 @@ export class GuildSettingsRepository {
         mention_role_id,
         mention_threshold,
         language,
-        image_mode,
         updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(guild_id) DO UPDATE SET
         enabled = excluded.enabled,
         channel_id = excluded.channel_id,
@@ -161,7 +156,6 @@ export class GuildSettingsRepository {
         mention_role_id = excluded.mention_role_id,
         mention_threshold = excluded.mention_threshold,
         language = excluded.language,
-        image_mode = excluded.image_mode,
         delivery_failed_at = NULL,
         updated_at = excluded.updated_at`,
       settings.guildId,
@@ -176,7 +170,6 @@ export class GuildSettingsRepository {
       settings.mentionRoleId,
       settings.mentionThreshold,
       settings.language,
-      settings.imageMode,
       settings.updatedAt
     );
   }
@@ -417,6 +410,7 @@ export class QuakeNotificationRepository {
     return rows.map(mapNotification);
   }
 
+  /** `image_status` is no longer used, but databases of earlier versions require a value. */
   async save(record: NotificationRecord): Promise<void> {
     await this.db.run(
       `INSERT INTO quake_notifications (
@@ -425,20 +419,15 @@ export class QuakeNotificationRepository {
         channel_id,
         message_id,
         last_render_hash,
-        image_url,
-        source_url,
         image_status,
         alert_state,
         mentioned,
         updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)
       ON CONFLICT(event_id, guild_id) DO UPDATE SET
         channel_id = excluded.channel_id,
         message_id = excluded.message_id,
         last_render_hash = excluded.last_render_hash,
-        image_url = excluded.image_url,
-        source_url = excluded.source_url,
-        image_status = excluded.image_status,
         alert_state = excluded.alert_state,
         mentioned = excluded.mentioned,
         updated_at = excluded.updated_at`,
@@ -447,9 +436,6 @@ export class QuakeNotificationRepository {
       record.channelId,
       record.messageId,
       record.lastRenderHash,
-      record.imageUrl,
-      record.sourceUrl,
-      record.imageStatus,
       record.alertState,
       record.mentioned ? 1 : 0,
       record.updatedAt

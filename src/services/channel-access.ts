@@ -16,7 +16,7 @@ export type ChannelProblem =
   | { kind: "permissions"; channelId: string; missing: RequiredPermission[] };
 export type MentionProblem = "missing" | "forbidden";
 
-export type ChannelAccess = { ok: true; channel: NotificationChannel } | { ok: false; problem: ChannelProblem };
+type ChannelAccess = { ok: true; channel: NotificationChannel } | { ok: false; problem: ChannelProblem };
 
 export function isNotificationChannel(channel: unknown): channel is NotificationChannel {
   const types: readonly unknown[] = NOTIFICATION_CHANNEL_TYPES;

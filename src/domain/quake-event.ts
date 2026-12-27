@@ -22,7 +22,6 @@ export function createDefaultGuildQuakeSettings(guildId: string): GuildQuakeSett
     mentionRoleId: null,
     mentionThreshold: WARNING_INTENSITY,
     language: "ja",
-    imageMode: "yahoo_best_effort",
     deliveryFailedAt: null,
     updatedAt: Date.now()
   };

@@ -1,4 +1,4 @@
-export type QuakeEventStatus =
+type QuakeEventStatus =
   | "suspected"
   | "withdrawn"
   | "forecast"
@@ -8,9 +8,7 @@ export type QuakeEventStatus =
   | "detailed"
   | "final";
 export type AlertState = "none" | "watch" | "warning" | "major" | "cancelled";
-export type QuakeImageStatus = "pending" | "attached" | "unavailable";
 export type Language = "ja" | "en";
-export type ImageMode = "yahoo_best_effort";
 export type QuakeSourceName = "p2pquake" | "jma" | "yahoo" | "wolfx";
 
 export interface GuildQuakeSettings {
@@ -29,13 +27,12 @@ export interface GuildQuakeSettings {
   mentionRoleId: string | null;
   mentionThreshold: number;
   language: Language;
-  imageMode: ImageMode;
   /** Set while a delivery problem has been reported to the server. */
   deliveryFailedAt: number | null;
   updatedAt: number;
 }
 
-export interface EewArea {
+interface EewArea {
   pref: string;
   name: string;
 }
@@ -94,9 +91,6 @@ export interface NotificationRecord {
   channelId: string;
   messageId: string;
   lastRenderHash: string;
-  imageUrl: string | null;
-  sourceUrl: string | null;
-  imageStatus: QuakeImageStatus;
   alertState: AlertState;
   /** Whether the configured role has been pinged for this event. */
   mentioned: boolean;

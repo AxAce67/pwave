@@ -11,16 +11,16 @@ import { canDrawQuakeMap } from "../ui/quake-map.js";
 import { getTexts } from "../ui/texts/index.js";
 import { buildTsunamiMessage } from "../ui/tsunami-message.js";
 
-export interface Alert {
+interface Alert {
   state: AlertState;
   message: string;
 }
 
-export type DrawMap = (language: Language) => Promise<Buffer | null>;
+type DrawMap = (language: Language) => Promise<Buffer | null>;
 
-export type ViewSettings = Pick<GuildQuakeSettings, "language" | "regions">;
+type ViewSettings = Pick<GuildQuakeSettings, "language" | "regions">;
 
-export interface NoticeView {
+interface NoticeView {
   message: NoticeMessage;
   fingerprint: string;
 }
@@ -28,8 +28,6 @@ export interface NoticeView {
 /** A message that is posted once per guild and then kept up to date. */
 export interface Notice {
   id: string;
-  imageUrl: string | null;
-  sourceUrl: string | null;
   isUrgent: boolean;
   /** False once there is nothing left to tell guilds that never received it. */
   canStart: boolean;
@@ -82,8 +80,6 @@ export function createQuakeNotice(event: QuakeEvent, render: DrawMap): Notice {
 
   return {
     id: event.id,
-    imageUrl: event.imageUrl,
-    sourceUrl: event.sourceUrl,
     isUrgent: event.status === "warning",
     canStart: event.status !== "withdrawn" && event.status !== "cancelled",
     view: createView(({ language, regions }, hasMap) =>
@@ -141,8 +137,6 @@ export function createTsunamiNotice(tsunami: TsunamiEvent, render: DrawMap): Not
 
   return {
     id: tsunami.id,
-    imageUrl: null,
-    sourceUrl: null,
     isUrgent: !tsunami.cancelled,
     canStart: !tsunami.cancelled,
     view: createView(({ language, regions }, hasMap) =>

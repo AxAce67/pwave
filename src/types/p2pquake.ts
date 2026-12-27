@@ -1,4 +1,4 @@
-export interface RawP2PQuakeIssue {
+interface RawP2PQuakeIssue {
   source: string;
   time: string;
   type: string;
@@ -13,7 +13,7 @@ export interface RawP2PQuakeHypocenter {
   magnitude?: number;
 }
 
-export interface RawP2PQuakeEarthquake {
+interface RawP2PQuakeEarthquake {
   time: string;
   hypocenter?: RawP2PQuakeHypocenter;
   maxScale?: number;

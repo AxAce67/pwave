@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import pino from "pino";
 import { createDatabase } from "../src/storage/database.js";
 import { DeliveryTimingRepository, QuakeEventRepository, TsunamiRepository } from "../src/storage/repositories.js";
+import { ImageFinder } from "../src/services/image-finder.js";
 import { QuakeIngestService } from "../src/services/quake-ingest-service.js";
 import { QuakeMergeService } from "../src/services/quake-merge-service.js";
 import { TsunamiService } from "../src/services/tsunami-service.js";
@@ -50,13 +51,14 @@ describe("QuakeIngestService", () => {
       notifyTsunami: vi.fn(async (_event: TsunamiEvent) => undefined),
       idle: async () => undefined
     };
+    const config = testConfig({ JMA_POLL_INTERVAL_MS: jmaInterval, YAHOO_IMAGE_RETRY_DELAYS_MS: imageDelays });
     service = new QuakeIngestService(
-      testConfig({ JMA_POLL_INTERVAL_MS: jmaInterval, YAHOO_IMAGE_RETRY_DELAYS_MS: imageDelays }),
+      config,
       p2p as unknown as P2PQuakeClient,
       wolfxClient as unknown as WolfxClient,
       history as unknown as P2PQuakeHistoryClient,
       jma as unknown as JmaClient,
-      yahoo as unknown as YahooImageClient,
+      new ImageFinder(yahoo as unknown as YahooImageClient, events, config.YAHOO_IMAGE_RETRY_DELAYS_MS, logger),
       events,
       new DeliveryTimingRepository(database),
       new QuakeMergeService(events, logger),

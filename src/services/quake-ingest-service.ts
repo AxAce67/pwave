@@ -14,11 +14,11 @@ import { JmaClient, type JmaReport } from "../sources/jma-client.js";
 import { P2PQuakeHistoryClient } from "../sources/p2pquake-history-client.js";
 import { P2PQuakeClient } from "../sources/p2pquake-client.js";
 import type { WolfxClient, WolfxEew } from "../sources/wolfx-client.js";
-import { YahooImageClient } from "../sources/yahoo-image-client.js";
 import { parseP2PQuakeEew, parseWolfxEew, type EewReport } from "../domain/eew.js";
 import { KeyedQueue } from "../utils/async.js";
 import { parseP2PQuakeTimestamp } from "../utils/time.js";
 import type { Arrival } from "./delivery-timing.js";
+import { ImageFinder } from "./image-finder.js";
 import { QuakeMergeService, type MergeResult } from "./quake-merge-service.js";
 import { QuakeNotificationService } from "./quake-notification-service.js";
 import { TsunamiService } from "./tsunami-service.js";
@@ -40,12 +40,6 @@ const BACKFILL_LIMIT = 100;
 const CATCH_UP_RETRY_DELAYS_MS = [2000, 10_000];
 const SEEN_IDS_LIMIT = 1000;
 
-interface ImageLookup {
-  isRunning: boolean;
-  isDone: boolean;
-  touchedAt: number;
-}
-
 const KINDS: Readonly<Record<number, string>> = { 552: "Tsunami", 556: "Warning", 9611: "Shaking" };
 
 function describeArrival(message: P2PQuakeMessage, source: Arrival["source"] = "p2pquake"): Arrival {
@@ -61,7 +55,6 @@ function describeArrival(message: P2PQuakeMessage, source: Arrival["source"] = "
 
 export class QuakeIngestService {
   private readonly mergeQueue = new KeyedQueue();
-  private readonly imageLookups = new Map<string, ImageLookup>();
   private readonly seenIds = new Set<string>();
   private readonly inFlight = new Set<Promise<void>>();
   private abortController = new AbortController();
@@ -75,7 +68,7 @@ export class QuakeIngestService {
     private readonly wolfxClient: WolfxClient,
     private readonly historyClient: P2PQuakeHistoryClient,
     private readonly jmaClient: JmaClient,
-    private readonly yahooClient: YahooImageClient,
+    private readonly imageFinder: ImageFinder,
     private readonly events: QuakeEventRepository,
     private readonly timings: DeliveryTimingRepository,
     private readonly mergeService: QuakeMergeService,
@@ -116,7 +109,6 @@ export class QuakeIngestService {
       Promise.allSettled(this.inFlight).then(() => this.notificationService.idle()),
       sleep(SHUTDOWN_GRACE_MS, undefined, { ref: false })
     ]);
-    this.imageLookups.clear();
   }
 
   private track(task: Promise<void>): Promise<void> {
@@ -260,7 +252,7 @@ export class QuakeIngestService {
   }
 
   private async publishReport(result: MergeResult, arrival?: Arrival): Promise<void> {
-    this.startImageLookup(result.event.id);
+    void this.track(this.addImage(result.event.id));
     await this.notifyIfChanged(result, arrival);
   }
 
@@ -347,69 +339,16 @@ export class QuakeIngestService {
     }
   }
 
-  private startImageLookup(eventId: string): void {
-    const lookup = this.imageLookups.get(eventId) ?? { isRunning: false, isDone: false, touchedAt: 0 };
-    lookup.touchedAt = Date.now();
-    this.imageLookups.set(eventId, lookup);
-    if (lookup.isRunning || lookup.isDone || this.abortController.signal.aborted) {
-      return;
+  private async addImage(eventId: string): Promise<void> {
+    const image = await this.imageFinder.find(eventId, this.abortController.signal);
+    if (image) {
+      await this.notifyIfChanged(await this.serialized(() => this.mergeService.applyYahooResult(eventId, image)));
     }
-
-    lookup.isRunning = true;
-    void this.track(
-      this.runImageLookup(eventId)
-        .then((isDone) => void (lookup.isDone = isDone))
-        .finally(() => (lookup.isRunning = false))
-    );
-  }
-
-  private async runImageLookup(eventId: string): Promise<boolean> {
-    const { signal } = this.abortController;
-    const delays = this.config.YAHOO_IMAGE_RETRY_DELAYS_MS;
-    const startedAt = Date.now();
-
-    for (const [index, delayMs] of delays.entries()) {
-      const waitMs = startedAt + delayMs - Date.now();
-      if (waitMs > 0) {
-        await sleep(waitMs, undefined, { signal }).catch(() => undefined);
-      }
-      if (signal.aborted) {
-        return false;
-      }
-      if (await this.resolveYahooImage(eventId, index + 1, index === delays.length - 1)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private async resolveYahooImage(eventId: string, attempt: number, isFinalAttempt: boolean): Promise<boolean> {
-    const event = await this.events.findById(eventId);
-    if (!event) {
-      return true;
-    }
-
-    const image = await this.yahooClient.findImage(event);
-    if (!image.imageUrl && !isFinalAttempt) {
-      this.logger.debug({ eventId, ...image, attempt }, "Yahoo quake image not available yet, retrying later");
-      return false;
-    }
-
-    this.logger.info(
-      { eventId, ...image, attempt },
-      image.imageUrl ? "Attached Yahoo quake image" : "Yahoo quake image was not available"
-    );
-    await this.notifyIfChanged(await this.serialized(() => this.mergeService.applyYahooResult(eventId, image)));
-    return image.imageUrl !== null;
   }
 
   private async prune(): Promise<void> {
     const threshold = Date.now() - RETENTION_MS;
-    for (const [eventId, lookup] of this.imageLookups) {
-      if (lookup.touchedAt < threshold && !lookup.isRunning) {
-        this.imageLookups.delete(eventId);
-      }
-    }
+    this.imageFinder.pruneOlderThan(threshold);
     await this.serialized(() => this.events.pruneOlderThan(threshold));
     await this.timings.pruneOlderThan(Date.now() - TIMING_RETENTION_MS);
   }

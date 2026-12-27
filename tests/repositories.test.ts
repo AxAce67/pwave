@@ -35,7 +35,6 @@ describe("repositories", () => {
       mentionThreshold: 50,
       language: "en",
       deliveryFailedAt: null,
-      imageMode: "yahoo_best_effort",
       updatedAt: Date.now()
     });
 
@@ -81,9 +80,6 @@ describe("repositories", () => {
       channelId: "channel-1",
       messageId: "message-1",
       lastRenderHash: "hash",
-      imageUrl: null,
-      sourceUrl: "https://example.com/quake/1",
-      imageStatus: "pending",
       alertState: "none",
       mentioned: true,
       updatedAt: Date.now()
@@ -91,7 +87,6 @@ describe("repositories", () => {
 
     const stored = await notifications.load("event-1", "guild-1");
     expect(stored?.messageId).toBe("message-1");
-    expect(stored?.sourceUrl).toBe("https://example.com/quake/1");
   });
 
   it("deletes everything about guilds that removed the bot, and nothing else", async () => {
@@ -104,9 +99,6 @@ describe("repositories", () => {
         channelId: "channel",
         messageId: "message",
         lastRenderHash: "hash",
-        imageUrl: null,
-        sourceUrl: null,
-        imageStatus: "pending",
         alertState: "none",
         mentioned: false,
         updatedAt: Date.now()

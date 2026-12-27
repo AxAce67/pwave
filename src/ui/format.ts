@@ -12,7 +12,7 @@ export interface NoticeMessage {
 export const MAP_FILE_NAME = "map.png";
 export const NEUTRAL_COLOR = 0x868e96;
 export const INFO_COLOR = 0x1c7ed6;
-export const FIELD_LIMIT = 1024;
+const FIELD_LIMIT = 1024;
 
 export const JMA_QUAKE_URL = "https://www.jma.go.jp/bosai/map.html#contents=earthquake_map";
 export const JMA_TSUNAMI_URL = "https://www.jma.go.jp/bosai/map.html#contents=tsunami";

@@ -3,10 +3,10 @@ import { SEISMIC_AREAS } from "../domain/seismic-areas.js";
 import { findPackageRoot } from "../utils/package-root.js";
 
 export const WIDTH = 1200;
-export const HEIGHT = 675;
+const HEIGHT = 675;
 export const PANEL = 400;
 export const PANEL_INNER = PANEL - 64;
-export const MAP_WIDTH = WIDTH - PANEL;
+const MAP_WIDTH = WIDTH - PANEL;
 const LEGEND_HEIGHT = 72;
 export const MAP_HEIGHT = HEIGHT - LEGEND_HEIGHT;
 
@@ -29,7 +29,7 @@ export interface Projection {
   y(latitude: number): number;
 }
 
-export interface LegendItem {
+interface LegendItem {
   label: string;
   fill: string;
   text: string;

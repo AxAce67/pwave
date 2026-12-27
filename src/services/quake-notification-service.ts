@@ -21,7 +21,7 @@ const DELIVERY_CONCURRENCY = 40;
 const MAP_WAIT_MS = 1500;
 const PRIORITY = { update: 0, first: 1, alert: 2 } as const;
 
-export interface MapRenderers {
+interface MapRenderers {
   quake(event: QuakeEvent, language: Language, isTest?: boolean): Promise<Buffer | null>;
   tsunami(tsunami: TsunamiEvent, language: Language): Promise<Buffer | null>;
 }
@@ -261,9 +261,6 @@ export class QuakeNotificationService {
       channelId,
       messageId,
       lastRenderHash: fingerprint,
-      imageUrl: notice.imageUrl,
-      sourceUrl: notice.sourceUrl,
-      imageStatus: notice.imageUrl ? "attached" : "pending",
       alertState: notice.settledState(existing?.alertState ?? "none", settings),
       mentioned: (existing?.mentioned ?? false) || (mentions && settings.mentionRoleId !== null),
       updatedAt: Date.now()

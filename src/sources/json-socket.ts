@@ -4,7 +4,7 @@ import type pino from "pino";
 const HEARTBEAT_INTERVAL_MS = 30_000;
 const HANDSHAKE_TIMEOUT_MS = 10_000;
 
-export interface JsonSocketOptions {
+interface JsonSocketOptions {
   name: string;
   url: string;
   reconnectDelayMs: number;
@@ -13,7 +13,7 @@ export interface JsonSocketOptions {
   handshakeTimeoutMs?: number;
 }
 
-export interface JsonSocketHandlers {
+interface JsonSocketHandlers {
   onMessage: (message: object) => Promise<void>;
   /** Called on every connection, including reconnects. */
   onConnected: (send: (text: string) => void) => void;

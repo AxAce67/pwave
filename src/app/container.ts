@@ -19,6 +19,7 @@ import { QuakeNotificationService } from "../services/quake-notification-service
 import { renderQuakeMap } from "../ui/quake-map.js";
 import { renderTsunamiMap } from "../ui/tsunami-map.js";
 import { TimingRecorder } from "../services/delivery-timing.js";
+import { ImageFinder } from "../services/image-finder.js";
 import { QuakeIngestService } from "../services/quake-ingest-service.js";
 import { TsunamiService } from "../services/tsunami-service.js";
 import { DatabaseBackup } from "../services/database-backup.js";
@@ -30,7 +31,7 @@ import { LatestQuakesHandler } from "../commands/latest-quakes-handler.js";
 import { SettingsPanelHandler } from "../commands/settings-panel-handler.js";
 import { InteractionHandler } from "../interactions/interaction-handler.js";
 
-export interface AppContainer {
+interface AppContainer {
   config: AppConfig;
   client: Client;
   backup: DatabaseBackup;
@@ -60,7 +61,12 @@ export async function createAppContainer(): Promise<AppContainer> {
   const wolfxClient = new WolfxClient(config, logger.child({ source: "wolfx" }));
   const historyClient = new P2PQuakeHistoryClient(config);
   const jmaClient = new JmaClient(config);
-  const yahooClient = new YahooImageClient(config, logger.child({ source: "yahoo" }));
+  const imageFinder = new ImageFinder(
+    new YahooImageClient(config, logger.child({ source: "yahoo" })),
+    events,
+    config.YAHOO_IMAGE_RETRY_DELAYS_MS,
+    logger.child({ service: "image" })
+  );
   const mergeService = new QuakeMergeService(events, logger.child({ service: "merge" }));
   const notificationService = new QuakeNotificationService(
     client,
@@ -77,7 +83,7 @@ export async function createAppContainer(): Promise<AppContainer> {
     wolfxClient,
     historyClient,
     jmaClient,
-    yahooClient,
+    imageFinder,
     events,
     timings,
     mergeService,

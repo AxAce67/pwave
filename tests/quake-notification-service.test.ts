@@ -51,7 +51,6 @@ describe("QuakeNotificationService", () => {
       mentionThreshold: 45,
       language: "ja",
       deliveryFailedAt: null,
-      imageMode: "yahoo_best_effort",
       updatedAt: 1
     });
 
