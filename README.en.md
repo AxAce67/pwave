@@ -20,7 +20,7 @@ A Discord bot that reports earthquakes and tsunamis in Japan, with maps. It post
 - **Maps you can read at a glance:** redraws intensities, hypocenters, warning areas and tsunami coasts with every report
 - **Covers tsunamis:** follows Major Tsunami Warnings, Tsunami Warnings and Advisories until they are lifted
 - **Only what you need:** filters by intensity and prefecture, and can mention a role for strong earthquakes
-- **Keeps going:** continues reporting earthquakes from JMA data if P2PQuake goes down, recovers what was missed while disconnected, and sends the server owner one direct message when alerts can no longer be delivered
+- **Keeps going:** continues reporting earthquakes and tsunamis from JMA data if P2PQuake goes down, recovers what was missed while disconnected, and sends the server owner one direct message when alerts can no longer be delivered
 - **Japanese and English:** messages are in Japanese by default; switch under "More settings" ("そのほかの設定") in `/quake settings`
 
 ## Example maps
@@ -117,7 +117,7 @@ Turn on "Allow anyone to @mention this role" in the role settings. The settings 
 
 Tsunami warnings and advisories are posted separately from earthquakes. The same message is updated from issue to cancellation, with a reply when the level is raised or the alert is lifted. The minimum intensity setting does not affect them.
 
-Tsunami information comes only from P2PQuake, so none arrives while P2PQuake is down.
+Tsunami information comes from P2PQuake. JMA data is also checked directly every minute, so alerts still arrive if P2PQuake goes down, though they can be a few minutes late.
 
 </details>
 

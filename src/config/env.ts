@@ -40,6 +40,7 @@ const envSchema = z.object({
     2000, 4000, 6000, 8000, 10000, 15000, 20000, 30000, 45000, 60000, 90000, 120000
   ]),
   JMA_LIST_URL: z.string().url().default("https://www.jma.go.jp/bosai/quake/data/list.json"),
+  JMA_TSUNAMI_LIST_URL: z.string().url().default("https://www.jma.go.jp/bosai/tsunami/data/list.json"),
   JMA_HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(10000),
   JMA_POLL_INTERVAL_MS: z.coerce.number().int().positive().default(60000)
 });

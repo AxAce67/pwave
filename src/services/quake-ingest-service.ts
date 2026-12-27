@@ -61,6 +61,7 @@ export class QuakeIngestService {
   private timers: NodeJS.Timeout[] = [];
   private isPollingJma = false;
   private hasPolledJma = false;
+  private hasPolledTsunami = false;
 
   constructor(
     private readonly config: AppConfig,
@@ -87,6 +88,7 @@ export class QuakeIngestService {
     void this.track(this.resumeUnconfirmed());
     void this.track(this.backfill());
     this.repeat(() => this.pollJma(), this.config.JMA_POLL_INTERVAL_MS);
+    this.repeat(() => this.pollTsunami(), this.config.JMA_POLL_INTERVAL_MS);
     this.repeat(() => this.prune(), PRUNE_INTERVAL_MS);
   }
 
@@ -248,6 +250,20 @@ export class QuakeIngestService {
       this.logger.warn({ err: error }, "Failed to poll JMA");
     } finally {
       this.isPollingJma = false;
+    }
+  }
+
+  /** Covers P2PQuake outages. An announcement seen through both has the same time and is handled once. */
+  private async pollTsunami(): Promise<void> {
+    try {
+      const tsunami = await this.jmaClient.fetchLatestTsunami();
+      const isFirstPoll = !this.hasPolledTsunami;
+      this.hasPolledTsunami = true;
+      if (tsunami && parseP2PQuakeTimestamp(tsunami.time) >= Date.now() - TSUNAMI_CATCH_UP_WINDOW_MS) {
+        await this.handleTsunami(tsunami, isFirstPoll ? undefined : describeArrival(tsunami, "jma"));
+      }
+    } catch (error) {
+      this.logger.warn({ err: error }, "Failed to poll JMA for tsunami information");
     }
   }
 

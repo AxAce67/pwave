@@ -39,7 +39,8 @@ describe("QuakeIngestService", () => {
     let wolfxHandlers!: WolfxHandlers;
     const wolfxClient = { start: (value: WolfxHandlers) => void (wolfxHandlers = value), stop: () => undefined };
     const jma = {
-      fetchReports: vi.fn(async (): Promise<JmaReport[] | null> => [])
+      fetchReports: vi.fn(async (): Promise<JmaReport[] | null> => []),
+      fetchLatestTsunami: vi.fn(async (): Promise<RawTsunamiEvent | null> => null)
     };
     const history = {
       fetchRecent: vi.fn(async (): Promise<P2PQuakeMessage[]> => past),
@@ -167,6 +168,35 @@ describe("QuakeIngestService", () => {
     connect();
     await vi.waitFor(() => expect(notifier.notifyTsunami).toHaveBeenCalledTimes(1));
     expect(notifier.notifyTsunami.mock.calls[0]?.[0].areas[0]?.grade).toBe("watch");
+  });
+
+  it("continues a tsunami from JMA when P2PQuake stops, without repeating what it already sent", async () => {
+    const { emit, jma, notifier } = await setup("5", "60000");
+    vi.setSystemTime(Date.parse("2026-12-25T08:10:30+09:00"));
+    await emit(tsunami(5, "Watch"));
+    const poll = async (raw: RawTsunamiEvent) => {
+      jma.fetchLatestTsunami.mockClear();
+      jma.fetchLatestTsunami.mockResolvedValue(raw);
+      await vi.waitFor(() => expect(jma.fetchLatestTsunami.mock.calls.length).toBeGreaterThan(2));
+    };
+    await poll(tsunami(5, "Watch", "jma"));
+    expect(notifier.notifyTsunami).toHaveBeenCalledTimes(1);
+    await poll(tsunami(10, "Warning", "jma"));
+    await emit(tsunami(10, "Warning"));
+    await poll(tsunami(20, null, "jma"));
+
+    const sent = notifier.notifyTsunami.mock.calls.map(([event]) => event);
+    expect(sent.map(({ areas, cancelled }) => (cancelled ? "cancelled" : areas[0]?.grade))).toEqual(["watch", "warning", "cancelled"]);
+    expect(new Set(sent.map(({ id }) => id)).size).toBe(1);
+  });
+
+  it("ignores old tsunami information from JMA", async () => {
+    const { jma, notifier } = await setup("5", "60000");
+    vi.setSystemTime(Date.parse("2026-12-26T09:00:00+09:00"));
+    jma.fetchLatestTsunami.mockClear();
+    jma.fetchLatestTsunami.mockResolvedValue(tsunami(10, "Watch"));
+    await vi.waitFor(() => expect(jma.fetchLatestTsunami.mock.calls.length).toBeGreaterThan(2));
+    expect(notifier.notifyTsunami).not.toHaveBeenCalled();
   });
 
   it("retries the image when a later report arrives, then stops after attaching it", async () => {

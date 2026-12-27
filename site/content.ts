@@ -64,7 +64,7 @@ export const content: Record<Lang, Content> = {
       kinds: [
         ["forecast", "緊急地震速報", "気象庁が警報や予報を出したときに届きます。警報には、強い揺れが予想される地域と、身を守る行動を載せます。", "気象庁（Wolfx、P2P地震情報 経由）"],
         ["stage4", "地震情報", "気象庁が震度や震源を発表したときに届きます。最大震度、規模、深さ、津波の有無が分かります。", "気象庁（P2P地震情報 経由と、直接の確認）"],
-        ["tsunami", "津波", "大津波警報、津波警報、津波注意報が出たときに届きます。解除されるまで更新します。", "気象庁（P2P地震情報 経由）"],
+        ["tsunami", "津波", "大津波警報、津波警報、津波注意報が出たときに届きます。解除されるまで更新します。", "気象庁（P2P地震情報 経由と、直接の確認）"],
         ["shaking", "揺れの検知", "「揺れた」という報告が集まったときに届きます。未確認の情報なので、誤検知もあります。", "P2P地震情報の利用者"],
         ["overseas", "海外の地震", "気象庁が海外の大きな地震や噴火を発表したときに届きます。", "気象庁（P2P地震情報 経由と、直接の確認）"]
       ]
@@ -77,7 +77,7 @@ export const content: Record<Lang, Content> = {
       note: "2026年12月27日に届いた地震情報5件の中央値です。投稿までの時間は、いちばん速いもので1.4秒、遅いもので2.6秒でした。参加サーバーの数や通信の状況によって変わります。緊急地震速報と津波は、まだ記録がないので含めていません。",
       sourcesTitle: "情報源",
       sources: [
-        [link("https://www.jma.go.jp/bosai/map.html#contents=earthquake_map", "気象庁"), "地震情報、津波、緊急地震速報の発表元です。PWave は気象庁のデータも1分ごとに直接確認するので、P2P地震情報が止まっても地震情報は続きます。"],
+        [link("https://www.jma.go.jp/bosai/map.html#contents=earthquake_map", "気象庁"), "地震情報、津波、緊急地震速報の発表元です。PWave は気象庁のデータも1分ごとに直接確認するので、P2P地震情報が止まっても、地震情報と津波の情報は続きます。"],
         [link("https://www.p2pquake.net/", "P2P地震情報"), "気象庁の発表と、利用者から集まった揺れの報告を中継しています。常につないでおき、届いたらすぐ通知します。"],
         [link("https://wolfx.jp/", "Wolfx Project"), "気象庁の緊急地震速報を中継しています。PWave が予報を受け取るのは、ここからだけです。"]
       ]
@@ -135,7 +135,7 @@ export const content: Record<Lang, Content> = {
       script: "このページの表示には JavaScript が必要です。",
       parts: [
         ["pwave-bot", "bot", "Discord への接続。通知とコマンドに必要です。"],
-        ["pwave-quake", "地震と津波の情報", "P2P地震情報からの受信。止まると津波は届きませんが、地震情報は気象庁から直接届きます。"],
+        ["pwave-quake", "地震と津波の情報", "P2P地震情報からの受信。止まっても、気象庁から直接受け取ります。ただし、数分遅れることがあります。"],
         ["pwave-eew", "緊急地震速報の予報", "Wolfx からの受信。止まっても、警報は P2P地震情報から届きます。"],
         ["pwave-site", "サイト", "pwave.aki.sh"]
       ],
@@ -177,7 +177,7 @@ export const content: Record<Lang, Content> = {
       kinds: [
         ["forecast", "Early warnings", "Sent when the Japan Meteorological Agency (JMA) issues a warning or forecast. Warnings list the areas where strong shaking is expected and what to do.", "JMA, via Wolfx and P2PQuake"],
         ["stage4", "Earthquake reports", "Sent when JMA announces intensities or the origin. Includes maximum intensity, magnitude, depth and tsunami risk.", "JMA, via P2PQuake and checked directly"],
-        ["tsunami", "Tsunami", "Sent when a major warning, warning or advisory is issued. Updated until it is lifted.", "JMA, via P2PQuake"],
+        ["tsunami", "Tsunami", "Sent when a major warning, warning or advisory is issued. Updated until it is lifted.", "JMA, via P2PQuake and checked directly"],
         ["shaking", "Shaking", "Sent when many people report that they felt something. Unconfirmed, so false alarms happen.", "P2PQuake users"],
         ["overseas", "Overseas", "Sent when JMA reports a large earthquake or eruption outside Japan.", "JMA, via P2PQuake and checked directly"]
       ]
@@ -190,7 +190,7 @@ export const content: Record<Lang, Content> = {
       note: "Medians for the five earthquake reports received on 27 December 2026. The fastest was posted in 1.4 seconds and the slowest in 2.6. Times vary with the number of servers and network conditions. Early warnings and tsunamis are not included, because there are no measurements yet.",
       sourcesTitle: "Sources",
       sources: [
-        [link("https://www.jma.go.jp/bosai/map.html#contents=earthquake_map", "Japan Meteorological Agency"), "Issues the earthquake reports, tsunami warnings and early warnings. PWave also checks JMA directly every minute, so earthquake reports continue if P2PQuake goes down."],
+        [link("https://www.jma.go.jp/bosai/map.html#contents=earthquake_map", "Japan Meteorological Agency"), "Issues the earthquake reports, tsunami warnings and early warnings. PWave also checks JMA directly every minute, so earthquake reports and tsunami alerts continue if P2PQuake goes down."],
         [link("https://www.p2pquake.net/", "P2PQuake"), "Relays JMA announcements and collects reports of shaking from its users. PWave stays connected and posts as soon as something arrives."],
         [link("https://wolfx.jp/", "Wolfx Project"), "Relays JMA early warnings. It is the only source PWave has for forecasts."]
       ]
@@ -248,7 +248,7 @@ export const content: Record<Lang, Content> = {
       script: "This page needs JavaScript.",
       parts: [
         ["pwave-bot", "Bot", "The connection to Discord, needed for alerts and commands."],
-        ["pwave-quake", "Earthquakes and tsunamis", "Data from P2PQuake. If it stops, tsunami alerts stop too, but earthquake reports still arrive directly from JMA."],
+        ["pwave-quake", "Earthquakes and tsunamis", "Data from P2PQuake. If it stops, PWave gets the information directly from JMA, which can take a few minutes longer."],
         ["pwave-eew", "Early warning forecasts", "Data from Wolfx. If it stops, warnings still arrive through P2PQuake."],
         ["pwave-site", "Website", "pwave.aki.sh"]
       ],
