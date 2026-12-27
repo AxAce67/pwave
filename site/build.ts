@@ -148,7 +148,7 @@ ${demo(lang)}
 <div class="sources">${t.speed.sources.map(([name, text]) => `<div><h4>${name}</h4><p>${text}</p></div>`).join("")}</div></section></div>
 <div class="navy" id="settings"><section class="wrap split"><div><h2>${t.settings.title}</h2><p class="lead">${t.settings.lead}</p>
 <dl class="points">${t.settings.points.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl></div>
-<img src="/img/settings.webp" width="1176" height="1012" loading="lazy" alt="${t.settings.alt}"></section></div>
+<img src="/img/settings-${lang}.webp" width="1210" height="1116" loading="lazy" alt="${t.settings.alt}"></section></div>
 <section class="wrap start" id="start"><div><h2>${t.start.title}</h2>
 <ol class="steps">${t.start.steps.map(([name, text]) => `<li><h3>${name}</h3><p>${text}</p></li>`).join("")}</ol></div>
 <div class="palette"><h3>${t.start.commandsTitle}</h3>
@@ -172,21 +172,28 @@ function documentPage(lang: Lang, name: "terms" | "privacy"): string {
   const body = `<div class="cream"><header class="wrap title"><h1>${t.title}</h1><p>${t.intro}</p><p class="updated">${t.updated}</p></header></div>
 <div class="wrap document">
 <nav class="contents" aria-label="${t.contents}"><h2>${t.contents}</h2><ol>${t.sections.map(([title], i) => `<li><a href="#s${i + 1}">${title}</a></li>`).join("")}</ol></nav>
-<article><div class="summary"><h2>${t.summaryTitle}</h2>${block(t.summary)}</div>
-${t.sections.map(([title, blocks], i) => `<section id="s${i + 1}"><h2>${i + 1}. ${title}</h2>${blocks.map(block).join("")}</section>`).join("\n")}</article>
+<article>${t.sections.map(([title, blocks], i) => `<section id="s${i + 1}"><h2>${i + 1}. ${title}</h2>${blocks.map(block).join("")}</section>`).join("\n")}</article>
 </div>`;
   return page(lang, `${name}/`, `${t.title}${lang === "ja" ? "｜" : " – "}PWave`, t.intro, body);
 }
 
-function notFound(): string {
-  const body = `<article class="wrap missing"><h1>ページが見つかりません</h1><p lang="en">Page not found.</p><p><a href="/">PWave</a></p></article>`;
-  return page("ja", "", "ページが見つかりません｜PWave", "ページが見つかりません", body).replace(/<link rel="(canonical|alternate)"[^>]*>\n/g, "");
+function notFound(lang: Lang): string {
+  const { missing: t, footer } = content[lang];
+  const title = t.title.replace("<br>", "");
+  const body = `<div class="hero">
+<div><p class="code">404</p><h1>${t.title}</h1><p>${t.lead}</p><p class="actions"><a class="add" href="${home(lang)}">${footer.home}</a><a class="plain" href="${STATUS}">${footer.status}</a></p></div>
+<img src="/img/japan.webp" width="1000" height="971" alt="">
+</div>`;
+  return page(lang, "404.html", `${title}${lang === "ja" ? "｜" : " – "}PWave`, t.lead, body)
+    .replace(/<link rel="(canonical|alternate)"[^>]*>\n/g, "")
+    .replace(/<meta property="og:url"[^>]*>\n/, "");
 }
 
-const pages = new Map<string, string>([["404.html", notFound()]]);
+const pages = new Map<string, string>();
 for (const lang of ["ja", "en"] as const) {
   const folder = lang === "ja" ? "" : "en/";
   pages.set(`${folder}index.html`, landing(lang));
+  pages.set(`${folder}404.html`, notFound(lang));
   for (const name of ["terms", "privacy"] as const) {
     pages.set(`${folder}${name}/index.html`, documentPage(lang, name));
   }
@@ -197,6 +204,7 @@ const ascii = Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + 
 const used = [...new Set([...ascii, ...[...pages.values()].join("")])].filter((char) => char >= " ").sort();
 if (process.argv.includes("--chars")) {
   writeFileSync(path.join(root, "chars.txt"), used.join(""));
+  process.exit();
 }
 const known = new Set(readFileSync(path.join(root, "chars.txt"), "utf8"));
 const missing = used.filter((char) => !known.has(char));
@@ -208,7 +216,7 @@ rmSync(out, { recursive: true, force: true });
 cpSync(path.join(root, "public"), out, { recursive: true });
 // Fonts are cached for a day, so their addresses change with their content.
 const versioned = (text: string) =>
-  text.replace(/\/(fonts\/\w+\.woff2)/g, (url, file: string) => `${url}?v=${createHash("sha256").update(readFileSync(path.join(out, file))).digest("hex").slice(0, 8)}`);
+  text.replace(/\/(fonts\/[\w-]+\.woff2)/g, (url, file: string) => `${url}?v=${createHash("sha256").update(readFileSync(path.join(out, file))).digest("hex").slice(0, 8)}`);
 writeFileSync(path.join(out, "style.css"), versioned(readFileSync(path.join(out, "style.css"), "utf8")));
 for (const [name, html] of pages) {
   mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
@@ -219,7 +227,7 @@ writeFileSync(
   path.join(out, "img/wave.svg"),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -104 ${wave.length} 208" preserveAspectRatio="none"><path d="${wave.map(([low, high], x) => `M${x} ${-high - 1}V${-low + 1}`).join("")}" fill="none" stroke="#f6f0e4" stroke-width="1.1"/></svg>\n`
 );
-const urls = [...pages.keys()].filter((name) => name !== "404.html").map((name) => `${SITE}/${name.replace("index.html", "")}`);
+const urls = [...pages.keys()].filter((name) => !name.endsWith("404.html")).map((name) => `${SITE}/${name.replace("index.html", "")}`);
 writeFileSync(path.join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 writeFileSync(
   path.join(out, "sitemap.xml"),
