@@ -1,4 +1,4 @@
-<img src="docs/images/banner.png" alt="地震計が記録した波形。小さな揺れのあとに大きな揺れが来ている">
+<img src="docs/images/banner.png" alt="PWave – Earthquake Alerts Japan。背景は地震計が記録した波形">
 
 # PWave
 

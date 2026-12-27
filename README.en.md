@@ -1,4 +1,4 @@
-<img src="docs/images/banner.png" alt="Recorded seismogram with small first tremors followed by large ones">
+<img src="docs/images/banner.png" alt="PWave – Earthquake Alerts Japan, over lines recorded by a seismometer">
 
 # PWave
 
