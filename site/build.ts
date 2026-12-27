@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { INVITE, REPO, SITE, content, documents, type Lang } from "./content.ts";
@@ -188,9 +189,13 @@ if (missing.length > 0) {
 
 rmSync(out, { recursive: true, force: true });
 cpSync(path.join(root, "public"), out, { recursive: true });
+// Fonts are cached for a day, so their addresses change with their content.
+const versioned = (text: string) =>
+  text.replace(/\/(fonts\/\w+\.woff2)/g, (url, file: string) => `${url}?v=${createHash("sha256").update(readFileSync(path.join(out, file))).digest("hex").slice(0, 8)}`);
+writeFileSync(path.join(out, "style.css"), versioned(readFileSync(path.join(out, "style.css"), "utf8")));
 for (const [name, html] of pages) {
   mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
-  writeFileSync(path.join(out, name), html);
+  writeFileSync(path.join(out, name), versioned(html));
 }
 const urls = [...pages.keys()].filter((name) => name !== "404.html").map((name) => `${SITE}/${name.replace("index.html", "")}`);
 writeFileSync(path.join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
