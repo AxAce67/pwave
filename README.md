@@ -1,4 +1,4 @@
-<img src="docs/images/banner.png" alt="小さな揺れのあとに大きな揺れが来る地震の波形">
+<img src="docs/images/banner.png" alt="地震計が記録した波形。小さな揺れのあとに大きな揺れが来ている">
 
 # PWave
 
@@ -197,6 +197,7 @@ npm run timings # 発表から投稿までにかかった時間の集計（直�
 - [気象庁 予報区等GISデータ](https://www.data.jma.go.jp/developer/gis.html)・[震度観測点一覧](https://www.data.jma.go.jp/eqev/data/intens-st/)（加工して `assets/` に収録。`scripts/build-map-assets.py` で作り直せます）
 - [Natural Earth](https://www.naturalearthdata.com/)（世界地図。パブリックドメイン。`scripts/build-world-map.py` で作り直せます）
 - [Noto Sans JP](https://github.com/notofonts/noto-cjk)（地図の文字。SIL Open Font License 1.1）
+- [Global Seismograph Network（IU）](https://doi.org/10.7914/SN/IU)（バナーの波形。2026 年 12 月 18 日の北海道東方沖の地震を、長野県の松代の観測点 MAJO が記録したもの）
 
 > [!NOTE]
 > Wolfx のデータを Discord への通知と地図の表示に使う PWave の形は、個別の許諾が不要な利用に当たることを、2026 年 12 月に運営者へ確認しています。出典の表示は必要です。データを API などで再配布したり、使い方を大きく変えたりする場合は、[利用規約](https://wolfx.jp/legal/terms)を確認してください。

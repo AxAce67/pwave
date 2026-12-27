@@ -1,4 +1,4 @@
-<img src="docs/images/banner.png" alt="Seismogram with a small P wave followed by a large S wave">
+<img src="docs/images/banner.png" alt="Recorded seismogram with small first tremors followed by large ones">
 
 # PWave
 
@@ -195,6 +195,7 @@ npm run timings # Time from announcement to post over the last 30 days
 - [JMA GIS data](https://www.data.jma.go.jp/developer/gis.html) and [intensity stations](https://www.data.jma.go.jp/eqev/data/intens-st/) (processed into `assets/`; rebuild with `scripts/build-map-assets.py`)
 - [Natural Earth](https://www.naturalearthdata.com/) (world map, public domain; rebuilt by `scripts/build-world-map.py`)
 - [Noto Sans JP](https://github.com/notofonts/noto-cjk) (map text, SIL Open Font License 1.1)
+- [Global Seismograph Network (IU)](https://doi.org/10.7914/SN/IU) (banner waveform: the earthquake off the east coast of Hokkaido on December 18, 2026, recorded at station MAJO in Matsushiro, Nagano)
 
 > [!NOTE]
 > The Wolfx operator confirmed in December 2026 that the way PWave uses the data, for Discord notifications and maps, needs no individual permission. Attribution is required. If you redistribute the data, for example through an API, or change how it is used, check the [terms](https://wolfx.jp/en/legal/terms).
