@@ -17,7 +17,7 @@ export interface Content {
   add: string;
   source: string;
   nav: { alerts: string; settings: string; start: string; faq: string };
-  demo: { replay: string; label: string; note: string; stages: string[]; app: string; edited: string; wave: string };
+  demo: { label: string; note: string; stages: string[]; app: string; edited: string; wave: string };
   alerts: { title: string; lead: string; forecast: string; tsunami: string; rows: [string, string][] };
   settings: { title: string; lead: string; alt: string; points: [string, string][] };
   start: { title: string; steps: [string, string][]; commandsTitle: string; commands: [string, string][] };
@@ -30,19 +30,18 @@ export const content: Record<Lang, Content> = {
   ja: {
     title: "PWave｜日本の地震と津波を知らせる Discord bot",
     description: "日本の地震と津波を、地図付きで知らせる無料の Discord bot。1つの地震は1通のメッセージにまとめ、続報が届くたびに更新します。",
-    h1: "地震の続報を、<br>1通の<wbr>メッセージで。",
+    h1: "地震の続報を、<br>1通のメッセージで。",
     lead: "PWave は、日本の地震と津波を地図付きで知らせる Discord bot です。速報から各地の震度まで、続報が届くたびに同じメッセージを更新します。",
     add: "Discord に追加",
     source: "ソースコード",
     nav: { alerts: "届く情報", settings: "設定", start: "はじめ方", faq: "よくある質問" },
     demo: {
-      replay: "過去の地震の再現です",
       label: "続報でメッセージが変わる様子",
       note: "2026年12月18日の北海道東方沖の地震（M7.2）の発表を、PWave に通して再現した表示です。",
       stages: ["緊急地震速報", "震度速報", "震源", "各地の震度"],
       app: "アプリ",
       edited: "（編集済）",
-      wave: "同じ地震を、長野県松代の地震計が記録した波形"
+      wave: "波形は、北海道えりも町の地震計の記録です。揺れが届いた時刻は、場所によって違います。"
     },
     alerts: {
       title: "届く情報",
@@ -110,13 +109,12 @@ export const content: Record<Lang, Content> = {
     source: "Source code",
     nav: { alerts: "Alerts", settings: "Settings", start: "Get started", faq: "FAQ" },
     demo: {
-      replay: "Replay of a past earthquake",
       label: "How the message changes as reports arrive",
       note: "Reports for the M7.2 earthquake off eastern Hokkaido on 18 December 2026, replayed through PWave.",
       stages: ["Early warning", "First intensities", "Origin", "Full report"],
       app: "APP",
       edited: "(edited)",
-      wave: "The same earthquake, recorded by a seismometer in Matsushiro, Nagano"
+      wave: "The trace was recorded by a seismometer in Erimo, Hokkaido. Shaking reached each place at a different time."
     },
     alerts: {
       title: "What you receive",

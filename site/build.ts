@@ -37,7 +37,7 @@ const markdown = (value: string) =>
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
     .replace(/\[([^\]]+)\]\((https:[^)]+)\)/g, '<a href="$2">$1</a>');
 
-const wavePath = wave.map(([low, high], x) => `M${x} ${-high - 1}V${-low + 1}`).join("");
+const wavePath = wave.map(([low, high], y) => `M${low - 1} ${y}H${high + 1}`).join("");
 
 const home = (lang: Lang) => (lang === "ja" ? "/" : "/en/");
 
@@ -73,7 +73,7 @@ function page(lang: Lang, route: string, title: string, description: string, bod
 </head>
 <body>
 <header class="top">
-<a class="brand" href="${home(lang)}"><img src="/img/mark.png" width="36" height="36" alt="">PWave</a>
+<a class="brand" href="${home(lang)}"><img src="/img/logo.png" height="34" alt="">PWave</a>
 <nav>${Object.entries(t.nav).map(([id, label]) => `<a href="${anchor(id)}">${label}</a>`).join("")}</nav>
 <a class="lang" href="${home(other)}${route}" lang="${other}" hreflang="${other}">${t.footer.other}</a>
 </header>
@@ -84,7 +84,7 @@ ${body}
 <div class="wrap">
 <p class="links"><a href="${home(lang)}">${t.footer.home}</a><a href="${home(lang)}terms/">${t.footer.terms}</a><a href="${home(lang)}privacy/">${t.footer.privacy}</a><a href="${REPO}">GitHub</a></p>
 <p>${t.footer.sources}: <a href="https://www.jma.go.jp/bosai/map.html#contents=earthquake_map">${lang === "ja" ? "気象庁" : "Japan Meteorological Agency"}</a>, <a href="https://www.p2pquake.net/">${lang === "ja" ? "P2P地震情報" : "P2PQuake"}</a>, <a href="https://wolfx.jp/">Wolfx Project</a><br>
-${t.footer.wave}: <a href="https://doi.org/10.7914/SN/IU">Global Seismograph Network (IU)</a></p>
+${t.footer.wave}: <a href="https://doi.org/10.7914/SN/II">Global Seismograph Network (II)</a></p>
 </div>
 </footer>
 ${hasDemo ? '<script src="/demo.js" defer></script>\n' : ""}</body>
@@ -95,7 +95,7 @@ ${hasDemo ? '<script src="/demo.js" defer></script>\n' : ""}</body>
 function demo(lang: Lang): string {
   const { demo: t } = content[lang];
   const input = (_: Stage, i: number) =>
-    `<input type="radio" name="stage" id="s${i + 1}"${i === 0 ? " checked" : ""}><label for="s${i + 1}"><b>${t.stages[i]}</b><time>${stages[i]?.time}</time></label>`;
+    `<input type="radio" name="stage" id="s${i + 1}"${i === 0 ? " checked" : ""}><label for="s${i + 1}"><time>${stages[i]?.time}</time><b>${t.stages[i]}</b></label>`;
   const message = (stage: Stage, i: number) => {
     const text = stage[lang];
     return `<article class="message m${i + 1}">
@@ -108,18 +108,17 @@ function demo(lang: Lang): string {
 </article>`;
   };
   const mark = (stage: Stage, i: number) => {
-    const x = (position(stage.time) / 100) * wave.length;
-    return `<path class="mark k${i + 1}" d="M${x.toFixed(1)} -104V104"/>`;
+    const y = (position(stage.time) / 100) * wave.length;
+    return `<path class="mark k${i + 1}" d="M-104 ${y.toFixed(1)}H104"/>`;
   };
   return `<section class="demo" aria-label="${t.label}">
-<div class="messages">
-<p class="replay">${t.replay}</p>
-${stages.map(message).join("\n")}
-</div>
 <div class="time">
-<svg viewBox="0 -104 ${wave.length} 208" preserveAspectRatio="none" role="img" aria-label="${t.wave}"><path class="trace" d="${wavePath}"/>${stages.map(mark).join("")}</svg>
 <fieldset><legend>${t.label}</legend>${stages.map(input).join("")}</fieldset>
-<p class="note">${t.note}<br>${t.wave}</p>
+<svg viewBox="-104 0 208 ${wave.length}" preserveAspectRatio="none" role="img" aria-label="${t.wave}">${stages.map(mark).join("")}<path class="trace" d="${wavePath}"/></svg>
+<p class="note">${t.note}<span>${t.wave}</span></p>
+</div>
+<div class="messages">
+${stages.map(message).join("\n")}
 </div>
 </section>`;
 }
@@ -130,22 +129,22 @@ function landing(lang: Lang): string {
   const map = (name: string, caption: string) =>
     `<figure><img src="/img/${name}-${lang}.webp" width="1200" height="675" loading="lazy" alt=""><figcaption>${caption}</figcaption></figure>`;
   const body = `<div class="hero">
-<section class="intro"><h1>${t.h1}</h1><p>${t.lead}</p><p class="actions">${add}<a class="plain" href="${REPO}">${t.source}</a></p></section>
-${demo(lang)}
+<h1>${t.h1}</h1><p>${t.lead}</p><p class="actions">${add}<a class="plain" href="${REPO}">${t.source}</a></p>
 </div>
+${demo(lang)}
 <section class="wrap" id="alerts"><h2>${t.alerts.title}</h2><p class="lead">${t.alerts.lead}</p>
 <div class="maps">${map("forecast", t.alerts.forecast)}${map("tsunami", t.alerts.tsunami)}</div>
 <dl class="rows">${t.alerts.rows.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl></section>
 <div class="navy" id="settings"><section class="wrap split"><div><h2>${t.settings.title}</h2><p class="lead">${t.settings.lead}</p>
 <dl class="points">${t.settings.points.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl></div>
 <img src="/img/settings.webp" width="1176" height="1012" loading="lazy" alt="${t.settings.alt}"></section></div>
-<section class="wrap" id="start"><h2>${t.start.title}</h2>
-<ol class="steps">${t.start.steps.map(([name, text]) => `<li><h3>${name}</h3><p>${text}</p></li>`).join("")}</ol>
+<section class="wrap start" id="start"><h2>${t.start.title}</h2>
+<div><ol class="steps">${t.start.steps.map(([name, text]) => `<li><h3>${name}</h3><p>${text}</p></li>`).join("")}</ol>
 <h3 class="sub">${t.start.commandsTitle}</h3>
-<dl class="commands">${t.start.commands.map(([name, text]) => `<div><dt><code>${name}</code></dt><dd>${text}</dd></div>`).join("")}</dl></section>
+<dl class="commands">${t.start.commands.map(([name, text]) => `<div><dt><code>${name}</code></dt><dd>${text}</dd></div>`).join("")}</dl></div></section>
 <section class="wrap faq" id="faq"><h2>${t.faq.title}</h2>
 <div>${t.faq.items.map(([question, answer]) => `<details><summary>${question}</summary><p>${answer}</p></details>`).join("")}</div></section>
-<div class="caution"><section class="wrap"><h2>${t.caution.title}</h2><p>${t.caution.text}</p>${add}</section></div>`;
+<div class="caution"><section class="wrap"><div><h2>${t.caution.title}</h2><p>${t.caution.text}</p></div>${add}</section></div>`;
   return page(lang, "", t.title, t.description, body, true);
 }
 
