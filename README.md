@@ -2,7 +2,7 @@
 
 # PWave
 
-日本語 | [English](README.en.md)
+日本語 | [English](README.en.md) | [紹介サイト](https://pwave.aki.sh/)
 
 [![CI](https://github.com/AxAce67/pwave/actions/workflows/ci.yml/badge.svg)](https://github.com/AxAce67/pwave/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-5FA04E?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![discord.js 14](https://img.shields.io/badge/discord.js-14-5865F2?logo=discord&logoColor=white)
 
@@ -53,7 +53,7 @@
 
 ## 使い方
 
-1. bot をサーバーに招待します（[自分で動かす](#自分で動かす)を参照）。
+1. [bot をサーバーに追加します](https://discord.com/oauth2/authorize?client_id=1586026381165334602&scope=bot+applications.commands&permissions=117760)。[自分で動かす](#自分で動かす)こともできます。
 2. 通知したいチャンネルで `/quake setup` を実行します。
 3. `/quake settings` で、通知する震度や地域を選びます。
 
@@ -186,6 +186,7 @@ npm run timings # 発表から投稿までにかかった時間の集計（直�
 | `src/storage` | SQLite への保存 |
 | `src/ui` | Discord での表示（文言は `src/ui/texts`） |
 | `src/commands`, `src/interactions` | Slash コマンド |
+| `site` | 紹介サイト、利用規約、プライバシーポリシー（`node site/build.ts` で `site/dist` に出力） |
 
 ## 情報の出典
 

@@ -2,7 +2,7 @@
 
 # PWave
 
-[日本語](README.md) | English
+[日本語](README.md) | English | [Website](https://pwave.aki.sh/en/)
 
 [![CI](https://github.com/AxAce67/pwave/actions/workflows/ci.yml/badge.svg)](https://github.com/AxAce67/pwave/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-5FA04E?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![discord.js 14](https://img.shields.io/badge/discord.js-14-5865F2?logo=discord&logoColor=white)
 
@@ -53,7 +53,7 @@ Weak earthquakes are often not detected from user reports. In that case, the fir
 
 ## Usage
 
-1. Invite the bot to your server (see [Self-hosting](#self-hosting)).
+1. [Add the bot to your server](https://discord.com/oauth2/authorize?client_id=1586026381165334602&scope=bot+applications.commands&permissions=117760), or [host it yourself](#self-hosting).
 2. Run `/quake setup` in the channel that should receive alerts.
 3. Choose the minimum intensity and regions with `/quake settings`.
 
@@ -184,6 +184,7 @@ npm run timings # Time from announcement to post over the last 30 days
 | `src/storage` | SQLite persistence |
 | `src/ui` | Discord message formatting (texts are in `src/ui/texts`) |
 | `src/commands`, `src/interactions` | Slash commands |
+| `site` | Website, terms and privacy policy (`node site/build.ts` writes to `site/dist`) |
 
 ## Data sources
 

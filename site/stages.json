@@ -1,0 +1,70 @@
+[
+  {
+    "time": "21:55:17",
+    "ja": {
+      "content": "⚠️【緊急地震速報】強い揺れに警戒　北海道東方沖で地震",
+      "description": "**頭を守り、丈夫な机の下などに隠れてください。あわてて外に飛び出さないでください。**\n\n**北海道道東**　根室地方南部、根室地方中部、根室地方北部",
+      "color": "#ff2800",
+      "footer": "必ず気象庁などの公式情報も確認してください",
+      "alt": "⚠️【緊急地震速報】強い揺れに警戒　北海道東方沖で地震\n12月18日 21:54ごろに地震が発生したと推定"
+    },
+    "en": {
+      "content": "⚠️ [Earthquake Early Warning] Watch out for strong tremors | Earthquake: Off the east Coast of Hokkaido",
+      "description": "**Protect your head and shelter under a table. Do not rush outside.**\n\n**Eastern Area of Hokkaido (Doto)**: Southern Nemuro Region, Hokkaido; Central Nemuro Region, Hokkaido; Northern Nemuro Region, Hokkaido",
+      "color": "#ff2800",
+      "footer": "Always check official sources such as JMA",
+      "alt": "⚠️ [Earthquake Early Warning] Watch out for strong tremors | Earthquake: Off the east Coast of Hokkaido\nEstimated time of the earthquake: Dec 18, 9:54 PM"
+    }
+  },
+  {
+    "time": "21:56:38",
+    "ja": {
+      "content": "**最大震度5強の地震　震源は調査中**\n【震度速報】津波は調査中",
+      "description": "**震度5強**　北海道\n\n-# 情報源: [気象庁](https://www.jma.go.jp/bosai/map.html#contents=earthquake_map)・[P2P地震情報](https://www.p2pquake.net/)",
+      "color": "#ff9900",
+      "footer": "続報で更新します・必ず気象庁などの公式情報も確認してください",
+      "alt": "**最大震度5強の地震　震源は調査中**\n【震度速報】津波は調査中\n規模 不明・深さ 不明\n12月18日 21:55ごろ"
+    },
+    "en": {
+      "content": "**Earthquake | Max intensity 5 Upper | Origin under investigation**\n[Seismic Intensity Information] Tsunami risk being assessed",
+      "description": "**Intensity 5 Upper**: Hokkaido\n\n-# Sources: [Japan Meteorological Agency](https://www.jma.go.jp/bosai/map.html#contents=earthquake_map) · [P2PQuake](https://www.p2pquake.net/)",
+      "color": "#ff9900",
+      "footer": "This message will be updated · Always check official sources such as JMA",
+      "alt": "**Earthquake | Max intensity 5 Upper | Origin under investigation**\n[Seismic Intensity Information] Tsunami risk being assessed\nMagnitude Unknown · Depth Unknown\nDec 18, 9:55 PM"
+    }
+  },
+  {
+    "time": "21:58:28",
+    "ja": {
+      "content": "**北海道東方沖で地震　最大震度5強**\n【震源に関する情報】津波被害の心配なし",
+      "description": "**震度5強**　北海道\n**震度4**　青森\n**震度3**　岩手\n\n-# 情報源: [気象庁](https://www.jma.go.jp/bosai/map.html#contents=earthquake_map)・[P2P地震情報](https://www.p2pquake.net/)",
+      "color": "#ff9900",
+      "footer": "続報で更新します・必ず気象庁などの公式情報も確認してください",
+      "alt": "**北海道東方沖で地震　最大震度5強**\n【震源に関する情報】津波被害の心配なし\n規模 M7.2・深さ 約40km\n12月18日 21:55ごろ"
+    },
+    "en": {
+      "content": "**Earthquake: Off the east Coast of Hokkaido | Max intensity 5 Upper**\n[Earthquake Information] No tsunami damage expected",
+      "description": "**Intensity 5 Upper**: Hokkaido\n**Intensity 4**: Aomori\n**Intensity 3**: Iwate\n\n-# Sources: [Japan Meteorological Agency](https://www.jma.go.jp/bosai/map.html#contents=earthquake_map) · [P2PQuake](https://www.p2pquake.net/)",
+      "color": "#ff9900",
+      "footer": "This message will be updated · Always check official sources such as JMA",
+      "alt": "**Earthquake: Off the east Coast of Hokkaido | Max intensity 5 Upper**\n[Earthquake Information] No tsunami damage expected\nMagnitude M7.2 · Depth About 40 km\nDec 18, 9:55 PM"
+    }
+  },
+  {
+    "time": "22:10:06",
+    "ja": {
+      "content": "**北海道東方沖で地震　最大震度5強**\n【震源・震度情報】津波被害の心配なし",
+      "description": "**震度5強**　北海道\n**震度4**　青森、岩手\n**震度3**　宮城、山形\n**震度2以下**　秋田、福島、茨城、栃木、群馬、埼玉、千葉、新潟、山梨、東京、神奈川、石川、長野、静岡\n\n-# 情報源: [気象庁](https://www.jma.go.jp/bosai/map.html#contents=earthquake_map)・[P2P地震情報](https://www.p2pquake.net/)",
+      "color": "#ff9900",
+      "footer": "必ず気象庁などの公式情報も確認してください",
+      "alt": "**北海道東方沖で地震　最大震度5強**\n【震源・震度情報】津波被害の心配なし\n規模 M7.2・深さ 約40km\n12月18日 21:55ごろ"
+    },
+    "en": {
+      "content": "**Earthquake: Off the east Coast of Hokkaido | Max intensity 5 Upper**\n[Earthquake and Seismic Intensity Information] No tsunami damage expected",
+      "description": "**Intensity 5 Upper**: Hokkaido\n**Intensity 4**: Aomori, Iwate\n**Intensity 3**: Miyagi, Yamagata\n**Intensity 2 or below**: Akita, Fukushima, Ibaraki, Tochigi, Gunma, Saitama, Chiba, Niigata, Yamanashi, Tokyo, Kanagawa, Ishikawa, Nagano, Shizuoka\n\n-# Sources: [Japan Meteorological Agency](https://www.jma.go.jp/bosai/map.html#contents=earthquake_map) · [P2PQuake](https://www.p2pquake.net/)",
+      "color": "#ff9900",
+      "footer": "Always check official sources such as JMA",
+      "alt": "**Earthquake: Off the east Coast of Hokkaido | Max intensity 5 Upper**\n[Earthquake and Seismic Intensity Information] No tsunami damage expected\nMagnitude M7.2 · Depth About 40 km\nDec 18, 9:55 PM"
+    }
+  }
+]

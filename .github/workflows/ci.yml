@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - run: npx tsc -p site
+      - run: node site/build.ts
 
   image:
     runs-on: ubuntu-latest
