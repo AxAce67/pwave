@@ -1,3 +1,5 @@
+<img src="docs/images/banner.png" alt="Seismogram with a small P wave followed by a large S wave">
+
 # PWave
 
 [日本語](README.md) | English

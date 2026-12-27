@@ -1,3 +1,5 @@
+<img src="docs/images/banner.png" alt="小さな揺れのあとに大きな揺れが来る地震の波形">
+
 # PWave
 
 日本語 | [English](README.en.md)
